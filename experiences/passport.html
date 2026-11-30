@@ -265,33 +265,21 @@
                         <div class="bg-white rounded-2xl p-2 shadow-sm border border-stone-200/80">
                             <div class="text-[11px] font-bold text-stone-500 px-1 mb-1.5 flex items-center justify-between">
                                 <span><i class="fa-solid fa-route text-cinnabar-500 mr-1"></i>选择主题游览路线（点击切换高亮）：</span>
-                                <span id="routeDurationHint" class="text-ocean-600 font-medium">全村探索 · 7个点位</span>
+                                <span id="routeDurationHint" class="text-ocean-600 font-medium">R1 · 430分钟（设计时长）</span>
                             </div>
-                            <div class="grid grid-cols-3 gap-1.5 text-xs">
+                            <div class="grid grid-cols-2 gap-1.5 text-xs">
                                 <button onclick="selectRoute('all')" id="routeBtn-all" class="route-btn py-1.5 px-2 rounded-xl font-bold bg-ocean-600 text-white shadow-sm transition">
                                     全景探索线
                                 </button>
                                 <button onclick="selectRoute('youth')" id="routeBtn-youth" class="route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
-                                    ⚡青年轻体验
+                                    海草房与非遗体验线
                                 </button>
                                 <button onclick="selectRoute('red')" id="routeBtn-red" class="route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
-                                    🚩红色研学线
+                                    红色记忆线
                                 </button>
+                                <button onclick="selectRoute('coast')" id="routeBtn-coast" class="route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">滨海旅居线</button>
                             </div>
-                            <!-- 沉浸式抗战双动线高亮切换 -->
-                            <div class="mt-2 pt-2 border-t border-dashed border-stone-200">
-                                <div class="text-[11px] font-bold text-stone-500 px-1 mb-1.5 flex items-center">
-                                    <i class="fa-solid fa-person-military-rifle text-cinnabar-500 mr-1"></i>沉浸式抗战双动线（点击高亮切换）：
-                                </div>
-                                <div class="grid grid-cols-2 gap-1.5 text-xs">
-                                    <button onclick="toggleWarRoute('front')" id="warBtn-front" class="war-btn py-1.5 px-2 rounded-xl font-bold bg-cinnabar-600 text-white shadow-sm transition">
-                                        <i class="fa-solid fa-flag-checkered mr-1"></i>前线冲锋线<small class="block text-[9px] font-normal opacity-80">红实虚线</small>
-                                    </button>
-                                    <button onclick="toggleWarRoute('support')" id="warBtn-support" class="war-btn py-1.5 px-2 rounded-xl font-bold bg-amber-500 text-slate-950 shadow-sm transition">
-                                        <i class="fa-solid fa-truck-arrow-right mr-1"></i>后备支援线<small class="block text-[9px] font-normal opacity-80">橙色虚线</small>
-                                    </button>
-                                </div>
-                            </div>
+                            <p class="text-[10px] text-stone-500 px-1 mt-2">N10/N11共用N04工坊内24㎡课堂 · 组团示意，非实测坐标</p>
                         </div>
 
                         <!-- Interactive Hand-Drawn Style Village Map -->
@@ -323,21 +311,13 @@
                                 <!-- East Eco Pond -->
                                 <path d="M315 245 Q340 230 365 215 Q395 190 410 205 Q415 220 385 235 Q355 255 335 280 Q315 290 315 245 Z" fill="#52b2cf" stroke="#a8dadc" stroke-width="2"/>
 
-                                <!-- Functional Zone Polygons (Matching the Planning Map) -->
-                                <!-- 1. West: 海草房活态保护与民宿集群区 (Warm Amber) -->
-                                <polygon points="95,165 215,135 235,305 100,295" fill="rgba(245, 158, 11, 0.22)" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3"/>
-                                <!-- 2. North/Center-East: 海厝工坊非遗与数智文创区 (Ocean Blue) -->
-                                <polygon points="205,105 405,80 420,165 225,195" fill="rgba(30, 96, 145, 0.22)" stroke="#1e6091" stroke-width="1.5" stroke-dasharray="5 3"/>
-                                <!-- 3. Center: 红色记忆与沉浸式抗战体验区 (Cinnabar Red) -->
-                                <polygon points="225,195 340,180 355,295 235,305" fill="rgba(200, 35, 44, 0.22)" stroke="#c8232c" stroke-width="1.5" stroke-dasharray="5 3"/>
-                                <!-- 4. South: 滨海生态修复与夜航研学区 (Emerald Green) -->
-                                <polygon points="245,305 435,280 455,375 265,390" fill="rgba(16, 185, 129, 0.22)" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 3"/>
-                                <!-- 5. SW: 海草房活态保护区 (Yellow-Black Diagonal Hatch Enclosure) -->
-                                <polygon points="78,300 152,288 180,364 92,378" fill="url(#diagHatch)" fill-opacity="0.26" stroke="#b45309" stroke-width="2.5"/>
-                                <!-- 6. NE: 特色果蔬农业与农家乐区 (Lime Green) -->
-                                <polygon points="328,72 470,50 488,152 343,180" fill="rgba(132, 204, 22, 0.18)" stroke="#65a30d" stroke-width="1.5" stroke-dasharray="5 3"/>
-
-                                <!-- Sea / Ailian Bay (Bottom Right) -->
+                                <!-- R2 five design groups -->
+<polygon points="55,30 190,30 200,130 55,130" fill="rgba(245,158,11,.22)" stroke="#d97706" stroke-dasharray="5 3"/>
+<polygon points="60,185 200,170 210,280 60,290" fill="rgba(200,35,44,.22)" stroke="#c8232c" stroke-dasharray="5 3"/>
+<polygon points="205,75 365,75 370,190 205,190" fill="rgba(30,96,145,.22)" stroke="#1e6091" stroke-dasharray="5 3"/>
+<polygon points="250,205 355,205 355,315 250,315" fill="rgba(132,204,22,.18)" stroke="#65a30d" stroke-dasharray="5 3"/>
+<polygon points="350,270 430,275 445,330 360,345" fill="rgba(16,185,129,.22)" stroke="#059669" stroke-dasharray="5 3"/>
+<!-- Sea / Ailian Bay (Bottom Right) -->
                                 <path d="M310 420 Q365 370 430 335 L500 300 L500 420 Z" fill="url(#seaGrad)"/>
                                 <path d="M300 420 Q360 365 425 330 L500 292" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 4" opacity="0.8"/>
 
@@ -363,19 +343,13 @@
                                 <!-- Binhai Avenue (滨海大道) -->
                                 <path d="M55 415 L245 305 L500 265" fill="none" stroke="#94a3b8" stroke-width="5"/>
 
-                                <!-- Dynamic Route Path Lines -->
-                                <!-- Youth Route Line (Blue Dashed) -->
-                                <path id="svgRouteYouth" d="M230 120 L232 182 L238 242 L135 205 L242 292 L435 350" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
-                                <!-- Red Study Route Line (Red Dashed) -->
-                                <path id="svgRouteRed" d="M230 120 L232 182 L238 242 L242 292 L305 282 L435 350" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
-                                <!-- 沉浸式抗战双动线：前线冲锋线（红实虚线） & 后备支援线（橙色虚线） -->
-                                <path id="svgRouteSupport" d="M232 239 L238 268 L245 290" fill="none" stroke="#f97316" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.85"/>
-                                <path id="svgRouteFront" d="M245 290 L272 289 L300 281" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-dasharray="11 5" stroke-linecap="round" opacity="0.85"/>
-
-                                <!-- Map Labels (仅保留本项目建设分区标注，去除原始地名) -->
-                                <text x="130" y="344" font-size="10" font-weight="bold" fill="#7c2d12" text-anchor="middle">海草房活态保护区</text>
-                                <text x="408" y="118" font-size="10" font-weight="bold" fill="#3f6212" text-anchor="middle">特色果蔬农业·农家乐区</text>
-                                <!-- Compass -->
+                                <!-- R2 route paths -->
+<path id="routePath-all" d="" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+<path id="routePath-red" d="" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+<path id="routePath-youth" d="" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+<path id="routePath-coast" d="" fill="none" stroke="#d97706" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+<!-- Design group labels -->
+<text x="125" y="45" font-size="9" fill="#334155" text-anchor="middle">Z4 院落旅居</text><text x="120" y="188" font-size="9" fill="#334155" text-anchor="middle">Z2 文化记忆</text><text x="285" y="90" font-size="9" fill="#334155" text-anchor="middle">Z3 文创与共享研学</text><text x="305" y="218" font-size="9" fill="#334155" text-anchor="middle">Z1 到达接驳</text><text x="390" y="283" font-size="9" fill="#334155" text-anchor="middle">Z5 滨海延伸</text><!-- Compass -->
                                 <g transform="translate(465, 32)">
                                     <circle cx="0" cy="0" r="14" fill="rgba(255,255,255,0.85)" stroke="#334155" stroke-width="1"/>
                                     <polygon points="0,-10 4,6 0,2 -4,6" fill="#c8232c"/>
@@ -383,7 +357,7 @@
                                 </g>
                             </svg>
 
-                            <!-- Interactive HTML Overlay Pins for the 7 Spots -->
+                            <!-- Interactive pins for 13 design nodes and 7 stamps -->
                             <div id="mapPinsContainer" class="absolute inset-0">
                                 <!-- Rendered dynamically via JS -->
                             </div>
@@ -735,142 +709,10 @@
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
         // ==================== 1. CORE DATA (Strictly aligned with Proposal PDF) ====================
-        const SPOTS_DATA = [
-            {
-                id: 1,
-                code: 'NFC-ZWD-01',
-                stampName: '启程章·海岛初见',
-                spotName: '① 游客中心与电子集章导览',
-                zone: '海厝工坊非遗与数智文创区',
-                mapX: 46,
-                mapY: 28,
-                routes: ['all', 'youth', 'red'],
-                isHidden: false,
-                baseVisits: 186,
-                story: '欢迎来到威海荣成市俚岛镇中我岛村！本村完好保留了明代以来的村史肌理，现存海草房97座、388间，先后获评山东省传统村落、山东省红色文化特色村。在此可扫码开启电子集章体验与自助导览。',
-                quiz: {
-                    question: '中我岛村目前完好保留了多少座明代以来的传统海草房？',
-                    options: ['A. 97座（共388间）', 'B. 50座（共120间）', 'C. 150座（共600间）'],
-                    correctIndex: 0
-                },
-                svgIcon: 'gate'
-            },
-            {
-                id: 2,
-                code: 'NFC-ZWD-02',
-                stampName: '匠心章·剪纸映红',
-                spotName: '② 海厝工坊DIY体验馆',
-                zone: '海厝工坊非遗与数智文创区',
-                mapX: 46.5,
-                mapY: 43,
-                routes: ['all', 'youth', 'red'],
-                isHidden: false,
-                baseVisits: 164,
-                story: '“海厝工坊”以海草房营造技艺与威海非遗传承人张延茹老师的“海派剪纸”为核心，馆内设有按比例缩小的海草房内部梁架构造模型，提供海草房剪纸扇DIY、微缩苫草体验及“草小厝”盲盒、AR冰箱贴展销。',
-                quiz: {
-                    question: '本项目“海草房剪纸扇”特邀哪位威海市海派剪纸非遗传承人联合创作？',
-                    options: ['A. 张延茹老师', 'B. 王德昇同志', 'C. 李守敬工匠'],
-                    correctIndex: 0
-                },
-                svgIcon: 'fan'
-            },
-            {
-                id: 3,
-                code: 'NFC-ZWD-03',
-                stampName: '营造章·海草成厝',
-                spotName: '③ 海草房活态保护·精品民宿群',
-                zone: '海草房活态保护区',
-                mapX: 25,
-                mapY: 46,
-                routes: ['all', 'youth'],
-                isHidden: false,
-                baseVisits: 149,
-                story: '海草房以花岗岩石块砌墙、海底野生大叶藻（海草）晒干苫顶，历经70余道工序建成，具有“冬暖夏凉、百年不腐”的生态智慧。本民宿群严格遵循《威海市传统村落保护条例》“最小干预、修旧如故”原则活化改造。',
-                quiz: {
-                    question: '海草房修缮与活化严格遵循《威海市传统村落保护条例》的哪项核心原则？',
-                    options: ['A. 大拆大建、现代翻新', 'B. 最小干预、修旧如故', 'C. 全部推倒、异地重建'],
-                    correctIndex: 1
-                },
-                svgIcon: 'house'
-            },
-            {
-                id: 4,
-                code: 'NFC-ZWD-04',
-                stampName: '红星章·向海而行',
-                spotName: '④ 地下交通站旧址（王德昇故居）',
-                zone: '红色记忆与沉浸式抗战体验区',
-                mapX: 46.5,
-                mapY: 57,
-                routes: ['all', 'youth', 'red'],
-                isHidden: false,
-                baseVisits: 158,
-                story: '抗日战争时期，王德昇故居作为俚岛地下交通站，利用四进式海草房“院内有屋、屋后连院、前后贯通”的特殊构造掩护革命同志。其第四进西墙的秘密通道与阁屋藏身点至今完好尚存，已列入威海市第一批革命文物名录。',
-                quiz: {
-                    question: '王德昇故居地下交通站利用了什么样的海草房特殊空间构造来掩护情报传递？',
-                    options: ['A. 院内有屋、屋后连院、前后贯通的四进院落', 'B. 独立三层洋楼结构', 'C. 水下暗道结构'],
-                    correctIndex: 0
-                },
-                svgIcon: 'star'
-            },
-            {
-                id: 5,
-                code: 'NFC-ZWD-05',
-                stampName: '烽火章·支前接力',
-                spotName: '⑤ 东海转运站支前街巷',
-                zone: '红色记忆与沉浸式抗战体验区',
-                mapX: 49,
-                mapY: 69,
-                routes: ['all', 'red'],
-                isHidden: false,
-                baseVisits: 132,
-                story: '解放战争时期，胶东东海转运站在此以“小舢板夜间驳运、村民家家做临时仓库、小推车接力转运”的方式，将数万吨军火物资送往前线。在此可参与《支前筹粮·夜航接力》NPC对暗语互动体验！',
-                quiz: {
-                    question: '在《支前筹粮·夜航接力》体验中，村民与转运站采用什么方式将物资秘密送往前线？',
-                    options: ['A. 火车专线直达', 'B. 家家做临时仓库、小推车与小舢板夜间驳运接力', 'C. 现代货轮白天运输'],
-                    correctIndex: 1
-                },
-                svgIcon: 'cart'
-            },
-            {
-                id: 6,
-                code: 'NFC-ZWD-06',
-                stampName: '守望章·山海荣成',
-                spotName: '⑦ 滨海夜航与海草床研学区',
-                zone: '滨海生态修复与夜航研学区',
-                mapX: 86,
-                mapY: 82,
-                routes: ['all', 'youth', 'red'],
-                isHidden: false,
-                baseVisits: 128,
-                story: '这里是“夜航接力”小舢板装船仪式终点，也是近岸“海草床生态协同修复”数字科普基地。保护近海大叶藻海草床，既能固碳净海，又能为中我岛村传统海草房“苫房”技艺提供永续天然原料。',
-                quiz: {
-                    question: '威海推进“海草床生态协同修复”对海草房保护有什么重要意义？',
-                    options: ['A. 保障传统“苫房”所需的天然海草原料永续供应與海洋固碳', 'B. 仅供观赏拍照', 'C. 用于制作塑料建材'],
-                    correctIndex: 0
-                },
-                svgIcon: 'lighthouse'
-            },
-            {
-                id: 7,
-                code: 'NFC-ZWD-07',
-                stampName: '隐藏章·破晓总攻',
-                spotName: '⑥ 前线总攻体验广场（隐藏彩蛋）',
-                zone: '红色记忆与沉浸式抗战体验区',
-                mapX: 60,
-                mapY: 67,
-                routes: ['all', 'red'],
-                isHidden: true,
-                baseVisits: 75,
-                story: '【隐藏限定金章】支前物资抵达前线投送点后，游客化身为侦察组、运输组与突击组，在“团长”NPC指挥下吹响冲锋号，体验“后方隐秘运输线换来前线总攻胜利”的家国情怀！',
-                quiz: {
-                    question: '【隐藏暗语核验】“胜利不仅发生在战场上，更发生在一条小舢板夜间划出的航线上。”这句话诠释了什么精神？',
-                    options: ['A. 胶东人民万众一心的支前奉献精神', 'B. 单打独斗精神', 'C. 走马观花精神'],
-                    correctIndex: 0
-                },
-                svgIcon: 'hidden_flag'
-            }
-        ];
+        const SPOTS_DATA = [{"id":1,"code":"NFC-ZWD-01","stampName":"启程章·海岛初见","spotName":"N01/N02 入口接待与停车接驳","zone":"到达与接驳组团","mapX":66.0,"mapY":56.666666666666664,"routes":["all","red","youth","coast"],"isHidden":false,"baseVisits":186,"story":"这里是入口主题与游客接待点，可查看总图、选择线路，并了解公共服务与居民通行安排。智慧大屏和语音导览从这里开始。 生态停车与步行接驳将落客、停车和入村步行衔接起来。图纸设置十个车位，重点组织人车分流、过街与步行入口，实际开放安排以现场为准。","quiz":{"question":"停车后从哪里开始选择游览线路？","options":["A. N01入口主题与游客接待","B. 私人院落内部","C. 未开放海岸"],"correctIndex":0},"svgIcon":"gate","nodeIds":[1,2]},{"id":2,"code":"NFC-ZWD-02","stampName":"匠心章·剪纸映红","spotName":"N03/N04/N09 文创·工坊·民俗馆","zone":"文创与共享研学组团 · 文化记忆核心","mapX":53.2,"mapY":25.238095238095237,"routes":["all","red","youth","coast"],"isHidden":false,"baseVisits":164,"story":"文创展示与寄售将海草房纹样、剪纸和村落文化融入日常物件。二十平方米展示空间纳入共享工坊内部，与材料观察和手作体验衔接。 非遗与材料共享工坊组织材料观察、纸品手作与海草房建造小游戏。图纸设计十二个手作位，文创展示、支前记忆和史料回顾共用工坊空间，课程错时安排。 海草房民俗博物馆将建筑、材料、工具与日常生活联系起来。了解器物的用途和来源，再到工坊通过材料观察与手作深化认识。","quiz":{"question":"文创展示、材料手作与民俗学习分别关联哪些节点？","options":["A. N03、N04、N09","B. 仅N13","C. 仅N02"],"correctIndex":0},"svgIcon":"fan","nodeIds":[3,4,9]},{"id":3,"code":"NFC-ZWD-03","stampName":"营造章·海草成厝","spotName":"N05/N06 旅居接待与客房院落","zone":"海草房院落旅居组团","mapX":20.0,"mapY":15.476190476190476,"routes":["all","coast"],"isHidden":false,"baseVisits":149,"story":"海草房旅居接待连接咨询、行李暂存与院落生活说明。这里也是滨海旅居线的结束点；日归游客还应预留返回停车接驳点的时间。 典型客房与院落展示海草房旅居的空间组织，观察石墙、草顶、客房与庭院的关系，并兼顾住户生活与游客通行。进入私人院落前请征得同意。","quiz":{"question":"N06对应哪项设计？","options":["A. 新建演出广场","B. 典型客房与院落","C. 海上栈桥"],"correctIndex":1},"svgIcon":"house","nodeIds":[5,6]},{"id":4,"code":"NFC-ZWD-04","stampName":"红星章·向海而行","spotName":"N08 地下交通站保护观察","zone":"文化记忆核心","mapX":28.0,"mapY":61.904761904761905,"routes":["all","red"],"isHidden":false,"baseVisits":158,"story":"地下交通站保护观察关注抗战时期的交通联络记忆与院落空间。沿允许开放的范围观察建筑，将公开史料、口述线索与现场观察分别记录。","quiz":{"question":"地下交通站观察时应如何记录信息？","options":["A. 区分公开史料、口述线索与现场观察","B. 将所有故事当作已证实事实","C. 随意进入私人空间"],"correctIndex":0},"svgIcon":"star","nodeIds":[8]},{"id":5,"code":"NFC-ZWD-05","stampName":"烽火章·支前接力","spotName":"N07/N10 转运记忆与共享课堂","zone":"文化记忆核心 · 文创与共享研学组团","mapX":20.0,"mapY":50.476190476190474,"routes":["all","red"],"isHidden":false,"baseVisits":132,"story":"胶东东海转运站展陈围绕解放战争时期的支前与转运记忆展开。阅读资料时对应事件、年代和出处，再到共享课堂讨论分工与协作。 支前记忆共享课堂位于工坊内部，与史料辨识与回顾共用同一间二十四平方米教室。十二席分组讨论，按资料领取、阅读讨论、证据比对和归还资料开展学习，与手作错时使用。","quiz":{"question":"N10支前记忆共享课堂如何安排？","options":["A. 独立新建战斗广场","B. 与N11共用工坊内24㎡课堂并错时使用","C. 夜间出海实演"],"correctIndex":1},"svgIcon":"cart","nodeIds":[7,10]},{"id":6,"code":"NFC-ZWD-06","stampName":"守望章·山海荣成","spotName":"N12/N13 滨海日间与陆域休憩","zone":"滨海延伸研究片区","mapX":75.0,"mapY":70.23809523809524,"routes":["all","coast"],"isHidden":false,"baseVisits":128,"story":"滨海日间活动在陆侧组织短时停留、观察与体验，结合服务、通行和退出安排。活动依据天气及岸侧条件开展，条件不适宜时转入村内课程。 陆域观海休憩通过岸侧步行与休息设施组织看海和停留，设施位于陆域内，并保持连续通行。游览前确认天气与回程安排，滨海旅居线由此返回旅居接待点。","quiz":{"question":"N12、N13的活动安排符合哪项原则？","options":["A. 陆侧日间活动与陆域观海休憩","B. 延伸入海的观景平台","C. 常态夜航和过夜营地"],"correctIndex":0},"svgIcon":"lighthouse","nodeIds":[12,13]},{"id":7,"code":"NFC-ZWD-07","stampName":"隐藏章·史料寻真","spotName":"N11 史料辨识与回顾（隐藏彩蛋）","zone":"文创与共享研学组团","mapX":68.0,"mapY":39.76190476190476,"routes":["all","red"],"isHidden":true,"baseVisits":75,"story":"史料辨识与回顾与支前记忆课堂共用工坊内同一间教室。对照资料出处、年代与叙述，整理一项观察、一条证据和一项保护约定，完成回顾任务后点亮纪念章。","quiz":{"question":"完成史料回顾时应记录什么？","options":["A. 一项观察、一条证据和一项保护约定","B. 未经核实的传说","C. 只记录拍照数量"],"correctIndex":0},"svgIcon":"hidden_flag","nodeIds":[11]}];
 
+        const DESIGN_NODES = [{"id":1,"name":"入口主题与游客接待","short":"入口接待","x":330,"y":238,"stampId":1},{"id":2,"name":"生态停车与步行接驳","short":"停车接驳","x":285,"y":292,"stampId":1},{"id":3,"name":"文创展示与寄售","short":"文创寄售","x":266,"y":106,"stampId":2},{"id":4,"name":"非遗与材料共享工坊","short":"共享工坊","x":220,"y":152,"stampId":2},{"id":5,"name":"海草房旅居接待","short":"旅居接待","x":100,"y":65,"stampId":3},{"id":6,"name":"典型客房与院落","short":"客房院落","x":166,"y":97,"stampId":3},{"id":7,"name":"胶东东海转运站","short":"东海转运站","x":100,"y":212,"stampId":5},{"id":8,"name":"地下交通站保护观察","short":"交通站观察","x":140,"y":260,"stampId":4},{"id":9,"name":"海草房民俗博物馆","short":"民俗博物馆","x":180,"y":210,"stampId":2},{"id":10,"name":"支前记忆共享课堂","short":"支前课堂","x":278,"y":167,"stampId":5},{"id":11,"name":"史料辨识与回顾","short":"史料回顾","x":340,"y":167,"stampId":7},{"id":12,"name":"滨海日间活动","short":"滨海日间","x":375,"y":295,"stampId":6},{"id":13,"name":"陆域观海休憩","short":"陆域观海","x":420,"y":325,"stampId":6}];
+        const DESIGN_ROUTES = {"all":[2,1,9,8,7,10,11,4,3,5,6,12,13,2],"red":[2,1,8,7,10,11,9,1],"youth":[2,1,9,4,3,1],"coast":[2,1,5,6,3,12,13,5]};
         const REWARDS_DATA = [
             {
                 id: 'r1',
@@ -899,16 +741,8 @@
         ];
 
         // 各点位地理坐标（GPS 电子围栏用，中我岛村俚岛镇近似坐标）
-        const SPOT_GEO = {
-            1: [36.88710, 122.51650],
-            2: [36.88580, 122.51820],
-            3: [36.88340, 122.51480],
-            4: [36.88620, 122.51900],
-            5: [36.88480, 122.52020],
-            6: [36.88100, 122.52350],
-            7: [36.88550, 122.52080]
-        };
-        SPOTS_DATA.forEach(s => { s.lat = SPOT_GEO[s.id][0]; s.lng = SPOT_GEO[s.id][1]; });
+        const SPOT_GEO = {}; // R2图纸提供组团关系，未提供单体实测坐标。
+        SPOTS_DATA.forEach(s => { const geo=SPOT_GEO[s.id]; s.lat=geo ? geo[0] : null; s.lng=geo ? geo[1] : null; });
 
         // State（含 localStorage 进度持久化）
         function loadStoredSet(key, defArr) {
@@ -1105,40 +939,25 @@
         function renderMapPins() {
             const container = document.getElementById('mapPinsContainer');
             container.innerHTML = '';
-
-            SPOTS_DATA.forEach(spot => {
-                const isCollected = collectedStamps.has(spot.id);
-                const isSelected = currentSelectedSpotId === spot.id;
-                const inRoute = spot.routes.includes(currentRoute);
-
+            DESIGN_NODES.forEach(node => {
+                const spot = SPOTS_DATA.find(s => s.id === node.stampId);
+                const collected = collectedStamps.has(spot.id);
+                const selected = currentSelectedSpotId === spot.id;
+                const inRoute = DESIGN_ROUTES[currentRoute].includes(node.id);
                 const pin = document.createElement('button');
-                pin.style.left = `${spot.mapX}%`;
-                pin.style.top = `${spot.mapY}%`;
-                pin.className = `absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-300 flex flex-col items-center group ${inRoute ? 'opacity-100 scale-100 z-20' : 'opacity-35 scale-90 z-10'} ${isSelected ? 'map-pin-active z-30' : ''}`;
-                pin.onclick = () => {
-                    playSoundEffect('click');
-                    currentSelectedSpotId = spot.id;
-                    renderMapPins();
-                    renderSelectedSpotCard();
-                };
-
-                let badgeColor = 'bg-cinnabar-600 border-white text-white';
-                if (isCollected) {
-                    badgeColor = 'bg-emerald-600 border-emerald-100 text-white';
-                } else if (spot.isHidden) {
-                    badgeColor = 'bg-amber-500 border-amber-100 text-slate-950';
-                }
-
-                pin.innerHTML = `
-                    <div class="px-1.5 py-0.5 rounded-md bg-slate-900/85 text-white text-[9px] font-bold whitespace-nowrap mb-0.5 shadow ${isSelected ? 'ring-2 ring-amber-400' : ''}">
-                        ${spot.stampName.split('·')[1]}
-                    </div>
-                    <div class="w-7 h-7 rounded-full ${badgeColor} border-2 shadow-lg flex items-center justify-center font-bold text-xs relative">
-                        ${isCollected ? '<i class="fa-solid fa-check text-[11px]"></i>' : (spot.isHidden ? '★' : spot.id)}
-                    </div>
-                `;
+                pin.style.left = `${node.x / 5}%`; pin.style.top = `${node.y / 4.2}%`;
+                pin.className = `absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-300 flex flex-col items-center ${inRoute ? 'opacity-100 z-20' : 'opacity-35 z-10'} ${selected ? 'map-pin-active z-30' : ''}`;
+                pin.title = `N${String(node.id).padStart(2,'0')} ${node.name} · ${spot.stampName}`;
+                pin.setAttribute('aria-label',pin.title); pin.dataset.nodeId = node.id;
+                pin.innerHTML = `<div class="w-7 h-7 rounded-full ${collected ? 'bg-emerald-600' : spot.isHidden ? 'bg-amber-500 text-slate-950' : 'bg-cinnabar-600 text-white'} border-2 border-white shadow-lg flex items-center justify-center font-bold text-[9px]">N${String(node.id).padStart(2,'0')}</div>`;
+                pin.onclick = () => { playSoundEffect('click'); currentSelectedSpotId = spot.id; renderMapPins(); renderSelectedSpotCard(); renderSpotQuickList(); };
                 container.appendChild(pin);
             });
+            for (const [key, seq] of Object.entries(DESIGN_ROUTES)) {
+                const path = document.getElementById('routePath-'+key);
+                path.setAttribute('d','M'+seq.map(id=>{ const n=DESIGN_NODES.find(n=>n.id===id); return n.x+','+n.y; }).join(' L'));
+                path.style.opacity = key === currentRoute ? '1' : '0';
+            }
         }
 
         function renderSelectedSpotCard() {
@@ -1246,7 +1065,7 @@
                             <span class="text-[10px] bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded font-bold">限定隐藏章</span>
                             <span class="font-title font-bold text-sm text-slate-900">${hiddenSpot.stampName}</span>
                         </div>
-                        <p class="text-[11px] text-stone-600 mt-1">${isHiddenCollected ? '已成功解锁《攻城冲锋·前线总攻》限定金章！' : '前往⑥前线总攻体验广场或完成支前暗语问答即可点亮！'}</p>
+                        <p class="text-[11px] text-stone-600 mt-1">${isHiddenCollected ? '已成功解锁《史料辨识与回顾》限定金章！' : '在N11史料辨识与回顾点完成问答即可点亮！'}</p>
                     </div>
                 </div>
             `;
@@ -1424,7 +1243,7 @@
 
         // —— GPS 电子围栏 ——
         function startLocationWatch() {
-            if (!('geolocation' in navigator)) return;
+            if (!Object.keys(SPOT_GEO).length || !('geolocation' in navigator)) return;
             navigator.geolocation.watchPosition(
                 pos => {
                     userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
@@ -1440,6 +1259,7 @@
             if (!el) return;
             const spot = SPOTS_DATA.find(s => s.id === spotId);
             if (!spot) return;
+            if (!Number.isFinite(spot.lat) || !Number.isFinite(spot.lng)) { el.textContent = '图纸点位尚未配置实测坐标，可使用扫码或答题集章。'; return; }
             if (!userCoords) {
                 el.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> 定位电子围栏：等待定位…（可点“模拟到达”演示）';
                 return;
@@ -1455,6 +1275,7 @@
         function simulateArrival() {
             const spot = SPOTS_DATA.find(s => s.id === currentModalSpotId);
             if (!spot) return;
+            if (!Number.isFinite(spot.lat) || !Number.isFinite(spot.lng)) { showToast('请使用扫码或答题集章；实地定位待测绘配置。'); return; }
             userCoords = { lat: spot.lat, lng: spot.lng, accuracy: 5 };
             updateGeofenceUI(spot.id);
             showToast('📍 已模拟进入点位电子围栏（80米内）！');
@@ -1588,61 +1409,14 @@
 
         // ==================== 6. ROUTE FILTER & TAB NAVIGATION ====================
         function selectRoute(routeKey) {
-            playSoundEffect('click');
-            currentRoute = routeKey;
-
-            ['all', 'youth', 'red'].forEach(k => {
-                const btn = document.getElementById(`routeBtn-${k}`);
-                if (k === routeKey) {
-                    btn.className = 'route-btn py-1.5 px-2 rounded-xl font-bold bg-ocean-600 text-white shadow-sm transition';
-                } else {
-                    btn.className = 'route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
-                }
+            playSoundEffect('click'); currentRoute = routeKey;
+            ['all','red','youth','coast'].forEach(k => {
+                document.getElementById('routeBtn-'+k).className = k === routeKey
+                  ? 'route-btn py-1.5 px-2 rounded-xl font-bold bg-ocean-600 text-white shadow-sm transition'
+                  : 'route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
             });
-
-            const hintEl = document.getElementById('routeDurationHint');
-            const youthPath = document.getElementById('svgRouteYouth');
-            const redPath = document.getElementById('svgRouteRed');
-
-            if (routeKey === 'youth') {
-                hintEl.textContent = '青年轻体验 · 约2-3小时（¥79-119套餐）';
-                youthPath.style.opacity = '1';
-                redPath.style.opacity = '0.15';
-            } else if (routeKey === 'red') {
-                hintEl.textContent = '亲子研学/红色团建 · 半日/全日线';
-                youthPath.style.opacity = '0.15';
-                redPath.style.opacity = '1';
-            } else {
-                hintEl.textContent = '全村探索 · 7个点位全覆盖';
-                youthPath.style.opacity = '0.75';
-                redPath.style.opacity = '0.75';
-            }
-
+            document.getElementById('routeDurationHint').textContent = {all:'R1 · 430分钟',red:'R2 · 180分钟',youth:'R3 · 150分钟',coast:'R4 · 270分钟'}[routeKey] + '（设计时长）';
             renderMapPins();
-        }
-
-        // 沉浸式抗战双动线高亮切换
-        function toggleWarRoute(key) {
-            playSoundEffect('click');
-            warRouteState[key] = !warRouteState[key];
-
-            const frontPath = document.getElementById('svgRouteFront');
-            const supportPath = document.getElementById('svgRouteSupport');
-            if (frontPath) frontPath.style.opacity = warRouteState.front ? '1' : '0.12';
-            if (supportPath) supportPath.style.opacity = warRouteState.support ? '1' : '0.12';
-
-            const btnFront = document.getElementById('warBtn-front');
-            const btnSupport = document.getElementById('warBtn-support');
-            if (btnFront) {
-                btnFront.className = warRouteState.front
-                    ? 'war-btn py-1.5 px-2 rounded-xl font-bold bg-cinnabar-600 text-white shadow-sm transition'
-                    : 'war-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-500 hover:bg-stone-200 transition';
-            }
-            if (btnSupport) {
-                btnSupport.className = warRouteState.support
-                    ? 'war-btn py-1.5 px-2 rounded-xl font-bold bg-amber-500 text-slate-950 shadow-sm transition'
-                    : 'war-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-500 hover:bg-stone-200 transition';
-            }
         }
 
         function switchTouristTab(tabName) {
@@ -1883,7 +1657,7 @@
             ctx.textAlign = 'left';
             ctx.fillText(`证书编号：ZWD-2026-${1000 + collectedStamps.size * 137}`, 65, 690);
             ctx.fillText(`颁发日期：${dateStr}`, 65, 720);
-            ctx.fillText('守护海草床生态 · 传承红色支前记忆', 65, 750);
+            ctx.fillText('守护海草房文化 · 传承红色支前记忆', 65, 750);
 
             // Red Official Stamp Seal on Bottom Right
             ctx.save();
