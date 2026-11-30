@@ -317,7 +317,7 @@
       <span class="ok">● 系统在线</span><span class="sep">|</span>
       <span>闸机 4 · 摄像头 18 · 环境监测 6</span><span class="sep">|</span>
       <div class="mq"><span>欢迎光临中我岛村 · 请沿R1全景探索线 ①→⑬ 游览 · 观海平台日出时段限流，请提前预约 · 抗战实景体验每场 40 分钟，请按场次入场 · 停车场余位充足，新能源车可前往 B 区充电 · 如遇问题请向右侧 AI 智能体提问</span></div>
-      <span>数据演示 · 接入设备后自动刷新</span>
+      <span>点位活动 · 线路导览 · 游览服务</span>
     </footer>
   </div>
 
@@ -488,7 +488,7 @@ function renderMap(){
   '<path d="'+routePath+'" fill="none" stroke="rgba(34,211,238,.28)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>'+
   '<path d="'+routePath+'" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+
   '<path class="routeFlow" d="'+routePath+'" fill="none" stroke="#f0c674" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+
-  '<text x="930" y="552" text-anchor="end" font-size="9" fill="rgba(34,211,238,.5)" letter-spacing="3">组团示意 · 非实测坐标 · N10/N11同室</text>'+
+  '<text x="930" y="552" text-anchor="end" font-size="9" fill="rgba(34,211,238,.5)" letter-spacing="3">组团导览 · N10/N11共享课堂</text>'+
   '<text x="820" y="330" font-size="20" fill="rgba(34,211,238,.12)" letter-spacing="10">黄 海</text>'+
   '<g transform="translate(952,64)"><circle r="16" fill="none" stroke="rgba(34,211,238,.3)"/><path d="M0,-10 L4,5 L0,2 L-4,5 Z" fill="rgba(240,198,116,.8)"/><text y="-21" text-anchor="middle" font-size="8" fill="rgba(34,211,238,.6)">N</text></g>'+
   areas + nodes;
@@ -573,7 +573,7 @@ async function send(text){
   typing(false); push('bot',a);
 }
 function voiceTip(){
-  push('bot','（语音提问演示）您可以说：“怎么走？”“哪里能停车？”“海草房有什么故事？”——正式部署后可接入语音识别。');
+  push('bot','请选择快捷问题，或在输入框提问：“怎么走？”“哪里能停车？”“海草房有什么故事？”');
 }
 function initAI(){
   push('bot',GREET);

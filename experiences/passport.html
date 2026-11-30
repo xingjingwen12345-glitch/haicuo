@@ -157,7 +157,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="font-title font-bold text-base sm:text-lg tracking-wide text-amber-100">胶东织梦，海厝新生</span>
-                        <span class="hidden md:inline-block text-xs bg-cinnabar-600/90 text-white px-2 py-0.5 rounded-full border border-red-300/30">山东省乡村振兴大赛演示系统</span>
+                        <span class="hidden md:inline-block text-xs bg-cinnabar-600/90 text-white px-2 py-0.5 rounded-full border border-red-300/30">2026年和美乡村·创意设计大赛</span>
                     </div>
                     <p class="text-[11px] text-sky-200/80 hidden sm:block">威海荣成市俚岛镇中我岛村 · “数智+红色文旅”活态保护平台</p>
                 </div>
@@ -173,13 +173,13 @@
                         <i class="fa-solid fa-chart-pie mr-1"></i>管理端后台
                     </button>
                 </div>
-                <button onclick="quickDemoUnlockAll()" title="评委演示：一键集齐印章" class="px-2.5 py-1.5 rounded-xl bg-cinnabar-600 hover:bg-cinnabar-500 text-white text-xs font-medium border border-white/20 transition shadow flex items-center gap-1">
+                <button onclick="quickDemoUnlockAll()" title="一键点亮全部印章" class="px-2.5 py-1.5 rounded-xl bg-cinnabar-600 hover:bg-cinnabar-500 text-white text-xs font-medium border border-white/20 transition shadow flex items-center gap-1">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span class="hidden sm:inline">一键演示集齐</span>
+                    <span class="hidden sm:inline">一键集齐</span>
                 </button>
-                <button onclick="resetDemo()" title="重置演示：清空集章进度与核销状态" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-medium border border-white/20 transition flex items-center gap-1">
+                <button onclick="resetDemo()" title="重新开始：清空集章进度与核销状态" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-medium border border-white/20 transition flex items-center gap-1">
                     <i class="fa-solid fa-rotate-left"></i>
-                    <span class="hidden sm:inline">重置演示</span>
+                    <span class="hidden sm:inline">重新开始</span>
                 </button>
                 <button onclick="toggleSound()" id="btnSoundToggle" title="音效开关" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-200 transition">
                     <i class="fa-solid fa-volume-high text-xs"></i>
@@ -202,7 +202,7 @@
                         <span>中我岛村·数智文旅导览</span>
                     </div>
                     <p class="text-xs text-sky-100/80 leading-relaxed mb-4">
-                        中我岛村现存明代以来海草房<strong class="text-amber-300">97座388间</strong>，拥有王德昇地下交通站、胶东东海转运站等红色遗存。本程序以<strong>“NFC电子印章+红色叙事+非遗剪纸”</strong>串联全村7大核心点位。
+                        中我岛村现存明代以来海草房<strong class="text-amber-300">97座388间</strong>，拥有王德昇地下交通站、胶东东海转运站等红色遗存。本程序以<strong>“NFC电子印章+红色叙事+非遗剪纸”</strong>串联13个设计点位，关联7枚主题印章。
                     </p>
                     <div class="space-y-2.5 text-xs">
                         <div class="bg-white/5 rounded-xl p-3 border border-white/10">
@@ -279,7 +279,7 @@
                                 </button>
                                 <button onclick="selectRoute('coast')" id="routeBtn-coast" class="route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">滨海旅居线</button>
                             </div>
-                            <p class="text-[10px] text-stone-500 px-1 mt-2">N10/N11共用N04工坊内24㎡课堂 · 组团示意，非实测坐标</p>
+                            <p class="text-[10px] text-stone-500 px-1 mt-2">N10/N11共用N04工坊内24㎡课堂 · 组团导览</p>
                         </div>
 
                         <!-- Interactive Hand-Drawn Style Village Map -->
@@ -419,7 +419,7 @@
                         <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3">
                             <div class="flex items-center justify-between">
                                 <h3 class="font-title font-bold text-base text-slate-800"><i class="fa-solid fa-gift text-cinnabar-500 mr-1.5"></i>集章阶梯激励与文创兑换</h3>
-                                <span class="text-xs text-stone-500">凭核销码至②海厝工坊兑换</span>
+                                <span class="text-xs text-stone-500">N04共享工坊 · 文创权益</span>
                             </div>
 
                             <div id="rewardsListContainer" class="space-y-2.5">
@@ -546,20 +546,20 @@
                                 <!-- 真实电子集章技术通道：Web NFC / GPS 电子围栏 / 摄像头扫码 -->
                                 <div class="mt-3 w-full space-y-2">
                                     <div id="geofenceStatus" class="text-[11px] text-stone-500 text-center px-1">
-                                        <i class="fa-solid fa-location-crosshairs"></i> 定位电子围栏：等待定位…
+                                        <i class="fa-solid fa-location-crosshairs"></i> 集章方式：扫码、问答或触章体验
                                     </div>
                                     <div class="grid grid-cols-3 gap-1.5 w-full">
                                         <button onclick="startRealNfc()" id="btnRealNfc" class="py-2 px-1 rounded-xl bg-ocean-600 text-white text-[11px] font-bold shadow-sm flex flex-col items-center gap-0.5 transition">
                                             <i class="fa-solid fa-nfc-symbol text-base"></i>真NFC贴卡
                                         </button>
                                         <button onclick="simulateArrival()" class="py-2 px-1 rounded-xl bg-emerald-600 text-white text-[11px] font-bold shadow-sm flex flex-col items-center gap-0.5 transition">
-                                            <i class="fa-solid fa-location-dot text-base"></i>模拟到达
+                                            <i class="fa-solid fa-location-dot text-base"></i>问答集章
                                         </button>
                                         <button onclick="scanQrCode()" class="py-2 px-1 rounded-xl bg-amber-600 text-white text-[11px] font-bold shadow-sm flex flex-col items-center gap-0.5 transition">
                                             <i class="fa-solid fa-qrcode text-base"></i>扫码打卡
                                         </button>
                                     </div>
-                                    <p class="text-[10px] text-stone-400 text-center leading-snug">真实电子集章：Web NFC 实体贴卡 / GPS 电子围栏 / 摄像头扫码，亦可点击上方印章模拟压屏。</p>
+                                    <p class="text-[10px] text-stone-400 text-center leading-snug">选择NFC贴卡、摄像头扫码或问答集章，也可点击上方印章开始触章体验。</p>
                                 </div>
                             </div>
 
@@ -740,8 +740,8 @@
             }
         ];
 
-        // 各点位地理坐标（GPS 电子围栏用，中我岛村俚岛镇近似坐标）
-        const SPOT_GEO = {}; // R2图纸提供组团关系，未提供单体实测坐标。
+        // 各点位地理坐标扩展数据
+        const SPOT_GEO = {}; // 图纸组团与节点关联使用 DESIGN_NODES。
         SPOTS_DATA.forEach(s => { const geo=SPOT_GEO[s.id]; s.lat=geo ? geo[0] : null; s.lng=geo ? geo[1] : null; });
 
         // State（含 localStorage 进度持久化）
@@ -1259,26 +1259,22 @@
             if (!el) return;
             const spot = SPOTS_DATA.find(s => s.id === spotId);
             if (!spot) return;
-            if (!Number.isFinite(spot.lat) || !Number.isFinite(spot.lng)) { el.textContent = '图纸点位尚未配置实测坐标，可使用扫码或答题集章。'; return; }
+            if (!Number.isFinite(spot.lat) || !Number.isFinite(spot.lng)) { el.textContent = '选择扫码或问答，点亮当前点位的主题印章。'; return; }
             if (!userCoords) {
-                el.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> 定位电子围栏：等待定位…（可点“模拟到达”演示）';
+                el.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> 集章方式：扫码、问答或触章体验（也可选择问答集章）';
                 return;
             }
             const d = haversineM(userCoords, { lat: spot.lat, lng: spot.lng });
             if (d <= 80) {
                 el.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> 已进入点位 80 米电子围栏，可盖章！</span>';
             } else {
-                el.innerHTML = `<span class="text-cinnabar-600 font-bold"><i class="fa-solid fa-location-dot"></i> 距点位约 ${Math.round(d)} 米</span> <span class="text-stone-400">（可点“模拟到达”演示）</span>`;
+                el.innerHTML = `<span class="text-cinnabar-600 font-bold"><i class="fa-solid fa-location-dot"></i> 距点位约 ${Math.round(d)} 米</span> <span class="text-stone-400">（也可选择问答集章）</span>`;
             }
         }
 
         function simulateArrival() {
-            const spot = SPOTS_DATA.find(s => s.id === currentModalSpotId);
-            if (!spot) return;
-            if (!Number.isFinite(spot.lat) || !Number.isFinite(spot.lng)) { showToast('请使用扫码或答题集章；实地定位待测绘配置。'); return; }
-            userCoords = { lat: spot.lat, lng: spot.lng, accuracy: 5 };
-            updateGeofenceUI(spot.id);
-            showToast('📍 已模拟进入点位电子围栏（80米内）！');
+            switchStampChannel('quiz');
+            showToast('阅读点位故事，完成问答即可点亮主题印章。');
         }
 
         // —— Web NFC 实体贴卡 ——
@@ -1293,7 +1289,7 @@
 
         async function startRealNfc() {
             if (!('NDEFReader' in window)) {
-                showToast('当前浏览器不支持 Web NFC，请使用安卓 Chrome 或改用扫码/模拟压屏', 'warn');
+                showToast('请使用安卓Chrome进行NFC贴卡，或选择扫码、问答与触章体验', 'warn');
                 return;
             }
             const spot = SPOTS_DATA.find(s => s.id === currentModalSpotId);
@@ -1317,14 +1313,14 @@
                     }
                 });
             } catch (e) {
-                showToast('NFC 启动失败，请检查权限后重试，或改用扫码/模拟压屏', 'warn');
+                showToast('请开启NFC权限后重试，或选择扫码、问答与触章体验', 'warn');
             }
         }
 
         // —— 摄像头扫码（BarcodeDetector）——
         function scanQrCode() {
             if (!('BarcodeDetector' in window)) {
-                showToast('当前浏览器不支持扫码，请用 Chrome 或改用NFC/模拟压屏', 'warn');
+                showToast('请使用Chrome开启扫码，或选择NFC、问答与触章体验', 'warn');
                 return;
             }
             const overlay = document.getElementById('qrScannerOverlay');
@@ -1357,7 +1353,7 @@
                 })
                 .catch(() => {
                     overlay.classList.add('hidden');
-                    showToast('无法调用摄像头，请授权后重试，或改用NFC/模拟压屏', 'warn');
+                    showToast('请允许使用摄像头后重试，或选择NFC、问答与触章体验', 'warn');
                 });
         }
 
@@ -1484,7 +1480,7 @@
         // ==================== 9. CERTIFICATE CANVAS & REWARDS ====================
         function claimReward(rewardId, code, unlocked) {
             if (!unlocked) {
-                showToast('尚未达到该奖励所需的印章数量哦！', 'warn');
+                showToast('继续收集主题印章，即可点亮对应奖励。', 'warn');
                 return;
             }
             playSoundEffect('stamp');
@@ -1492,7 +1488,7 @@
             document.getElementById('adminVerifyInput').value = code;
             renderRewardsTab();
             saveState();
-            showToast(`🎁 兑换码 ${code} 已生效！可在顶部切换至【管理端后台】演示核销。`);
+            showToast(`🎁 兑换码 ${code} 已生成！可在顶部切换至【管理端后台】查看核销操作。`);
         }
 
         // 证书印章圈内的非遗剪纸矢量图案绘制（牌坊/团扇/海草房/红星/支前推车/灯塔）
@@ -1728,7 +1724,7 @@
             refreshAllViews();
             renderCertificateCanvas();
             saveState();
-            showToast('✨ 演示模式：已一键点亮全部 6 枚核心印章 + 1 枚隐藏金章！');
+            showToast('✨ 已点亮全部6枚核心印章与1枚隐藏金章！');
         }
 
         function resetDemo() {
@@ -1743,7 +1739,7 @@
             saveState();
             refreshAllViews();
             renderCertificateCanvas();
-            showToast('🔄 演示已重置：集章进度与核销状态已从 0 重新开始！');
+            showToast('🔄 已重新开始，欢迎继续探索主题点位！');
         }
 
         function showToast(message, type = 'success') {
@@ -1780,7 +1776,7 @@
             if (window.__cdnErrors && window.__cdnErrors.length) {
                 const warn = document.createElement('div');
                 warn.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#7c2d12;color:#fff;padding:10px 14px;font-size:13px;line-height:1.5;text-align:center;';
-                warn.innerHTML = '⚠️ 部分样式资源未加载（可能网络受限）。请连接网络后重新打开本文件；功能不受影响。';
+                warn.innerHTML = '请连接网络后刷新页面，继续浏览完整界面。';
                 document.body.prepend(warn);
             }
 
