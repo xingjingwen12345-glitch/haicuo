@@ -1,0 +1,729 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中我岛村 · 入口智慧大屏</title>
+<style>
+  :root{
+    --bg:#03080f; --bg2:#051220;
+    --panel:rgba(6,20,32,.72); --panel2:rgba(4,14,24,.9);
+    --line:rgba(34,211,238,.22); --line2:rgba(34,211,238,.45);
+    --cyan:#22d3ee; --teal:#2dd4bf; --gold:#f0c674; --red:#ff4d4f;
+    --text:#e6f7fb; --muted:#7fa8b4; --faint:#4f7583;
+    --glow:0 0 22px rgba(34,211,238,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--text)}
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left;background:var(--bg);overflow:hidden}
+  .noise{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.6'/></svg>")}
+  #bgCanvas{position:absolute;inset:0;z-index:0}
+  .scan{position:absolute;left:0;right:0;height:2px;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),transparent);animation:scanMove 7s linear infinite;opacity:.5}
+  @keyframes scanMove{0%{top:-2%}100%{top:102%}}
+  .vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 45%,rgba(1,4,8,.75) 100%)}
+
+  .panel{position:relative;background:linear-gradient(165deg,rgba(8,26,40,.82),rgba(3,12,22,.9));border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 48px -20px #000, inset 0 0 30px rgba(34,211,238,.05);backdrop-filter:blur(8px)}
+  .panel:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7),transparent)}
+  .corner{position:absolute;width:14px;height:14px;border:1.5px solid rgba(34,211,238,.65);z-index:6;pointer-events:none;filter:drop-shadow(0 0 4px rgba(34,211,238,.6))}
+  .c-tl{left:-1px;top:-1px;border-right:0;border-bottom:0}.c-tr{right:-1px;top:-1px;border-left:0;border-bottom:0}
+  .c-bl{left:-1px;bottom:-1px;border-right:0;border-top:0}.c-br{right:-1px;bottom:-1px;border-left:0;border-top:0}
+  .hd{display:flex;align-items:center;gap:10px;padding:11px 14px 9px;border-bottom:1px solid var(--line)}
+  .hd .bar{width:3px;height:15px;background:linear-gradient(180deg,var(--cyan),var(--teal));box-shadow:0 0 10px var(--cyan)}
+  .hd h3{font-size:14.5px;letter-spacing:.1em;font-weight:700}
+  .hd .en{margin-left:auto;font-size:9px;letter-spacing:.22em;color:var(--faint);font-family:"DIN Alternate","Bahnschrift",monospace}
+  .num{font-family:"DIN Alternate","Bahnschrift","Consolas",monospace;font-variant-numeric:tabular-nums}
+
+  .mode{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column}
+
+  /* ---------- 顶栏 ---------- */
+  header{height:82px;flex:0 0 82px;display:flex;align-items:center;gap:20px;padding:0 26px;border-bottom:1px solid rgba(34,211,238,.18);background:linear-gradient(180deg,rgba(2,10,18,.95),rgba(2,10,18,.35))}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .mark{width:46px;height:46px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(34,211,238,.18),rgba(240,198,116,.12));border:1px solid rgba(34,211,238,.5);box-shadow:0 0 22px rgba(34,211,238,.25) inset}
+  .brand .mark svg{width:28px;height:28px}
+  .brand b{font-size:20px;letter-spacing:.07em}
+  .brand small{display:block;font-size:9px;letter-spacing:.28em;color:var(--faint);margin-top:3px;font-family:"DIN Alternate",monospace}
+  .titlemid{flex:1;text-align:center}
+  .titlemid h1{font-size:30px;letter-spacing:.16em;font-weight:800;background:linear-gradient(90deg,#f0c674,#eafcff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(34,211,238,.35))}
+  .titlemid p{font-size:9.5px;letter-spacing:.34em;color:rgba(34,211,238,.6);margin-top:5px;font-family:"DIN Alternate",monospace}
+  .hright{display:flex;align-items:center;gap:16px}
+  .clock{text-align:right}
+  .clock b{display:block;font-size:26px;color:#dffbff;letter-spacing:.06em}
+  .clock span{display:block;font-size:9.5px;color:var(--faint);letter-spacing:.16em;margin-top:2px}
+  .weather{display:flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:rgba(4,16,26,.7)}
+  .weather i{font-style:normal;font-size:19px;filter:drop-shadow(0 0 6px rgba(34,211,238,.5))}
+  .weather b{font-size:15px}.weather small{display:block;font-size:8.5px;color:var(--muted);letter-spacing:.06em}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--line2);background:rgba(6,24,38,.7);color:#bdeef6;font-size:12px;letter-spacing:.08em;cursor:pointer;transition:.2s}
+  .btn:hover{background:rgba(34,211,238,.18);box-shadow:0 0 18px rgba(34,211,238,.25)}
+  .btn.primary{background:linear-gradient(135deg,rgba(34,211,238,.85),rgba(45,212,191,.75));border-color:rgba(190,250,255,.7);color:#021016;font-weight:700}
+
+  /* ---------- 主区 ---------- */
+  main{flex:1;display:grid;grid-template-columns:376px 1fr 442px;gap:14px;padding:14px 20px 6px;min-height:0}
+  .col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+
+  /* 欢迎 */
+  .welcome{padding:18px 18px 16px;position:relative;overflow:hidden}
+  .welcome:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.18),transparent 70%)}
+  .welcome .eyebrow{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.26em;color:rgba(34,211,238,.8);font-family:"DIN Alternate",monospace}
+  .welcome .eyebrow i{width:24px;height:1px;background:rgba(34,211,238,.6)}
+  .welcome h1{margin-top:12px;font-size:44px;line-height:1.18;letter-spacing:.08em;font-weight:800;color:#f2fdff}
+  .welcome h1 span{color:var(--gold);text-shadow:0 0 26px rgba(240,198,116,.35)}
+  .welcome p{margin-top:10px;font-size:12px;line-height:1.9;color:#9dc4cc}
+  .welcome .line{margin-top:14px;height:1px;background:linear-gradient(90deg,rgba(34,211,238,.5),transparent)}
+  .visit{margin-top:12px;display:flex;align-items:baseline;gap:10px}
+  .visit em{font-style:normal;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+  .visit b{font-size:30px;color:var(--cyan);text-shadow:0 0 20px rgba(34,211,238,.5)}
+
+  /* KPI */
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  .cell{position:relative;padding:11px 12px;border-radius:6px;background:rgba(4,18,30,.72);border:1px solid rgba(34,211,238,.16);overflow:hidden}
+  .cell:before{content:"";position:absolute;left:0;top:0;width:2px;height:100%;background:linear-gradient(180deg,var(--cyan),transparent)}
+  .cell em{font-style:normal;font-size:9.5px;letter-spacing:.14em;color:var(--muted)}
+  .cell b{display:block;font-size:27px;margin-top:2px;line-height:1.1;color:#dffbff}
+  .cell small{font-size:8.5px;color:var(--faint)}
+  .c1 b{color:#7dd3fc}.c2 b{color:#5eead4}.c3 b{color:#fcd34d}.c4 b{color:#fda4af}
+
+  /* 场次 */
+  .acts{padding:6px 14px 12px;display:flex;flex-direction:column;gap:7px}
+  .act{display:flex;gap:10px;font-size:11px;line-height:1.5;color:#a9ccd4}
+  .act time{flex:0 0 44px;color:var(--gold);font-family:"DIN Alternate",monospace;font-size:10px;padding-top:1px}
+  .act b{color:#e6f7fb;font-weight:600}
+
+  .tips{margin-top:auto;padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line)}
+  .tip{font-size:10.5px;color:#9dc4cc;line-height:1.5}
+  .tip b{color:#dff7fb;margin-right:6px}
+  /* 地图 */
+  .mapcard{flex:1;display:flex;flex-direction:column;min-height:0}
+  .mapwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+  .mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+  .legend{position:absolute;left:14px;bottom:12px;display:flex;gap:14px;padding:7px 12px;border-radius:6px;background:rgba(2,10,18,.8);border:1px solid var(--line);font-size:9.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+  .maphud{position:absolute;right:14px;top:12px;text-align:right;font-size:9px;letter-spacing:.2em;color:rgba(34,211,238,.5);font-family:"DIN Alternate",monospace;line-height:1.8}
+  .maphud b{display:block;color:rgba(34,211,238,.85);font-size:11px}
+
+  .mk{cursor:pointer}
+  .mk .ring{opacity:.55;animation:pulse 2.8s ease-out infinite}
+  .mk .core{transition:.2s}
+  .mk:hover .core{filter:brightness(1.25)}
+  .mk.sel .core{stroke:#fff;stroke-width:2.5}
+  .mk text{font-size:12.5px;fill:#dff7fb;font-weight:600;paint-order:stroke;stroke:rgba(1,6,10,.9);stroke-width:3px;stroke-linejoin:round}
+  .mk text.nv{fill:#03141c;stroke:none;font-weight:800;font-size:11px}
+  .mk text.area{font-size:9.5px;fill:rgba(34,211,238,.55);font-weight:500;letter-spacing:.14em}
+  @keyframes pulse{0%{opacity:.6;transform:scale(.55)}70%{opacity:0;transform:scale(1.9)}100%{opacity:0;transform:scale(1.9)}}
+  @keyframes dashFlow{to{stroke-dashoffset:-260}}
+  .routeFlow{stroke-dasharray:14 12;animation:dashFlow 5s linear infinite}
+  @keyframes radar{to{transform:rotate(360deg)}}
+
+  /* 底部动线 */
+  .routebar{flex:0 0 104px;display:flex;align-items:center;gap:10px;padding:0 16px;border-top:1px solid var(--line);overflow:hidden}
+  .routebar .lb{flex:0 0 auto;font-size:9.5px;letter-spacing:.2em;color:var(--faint);writing-mode:vertical-rl;text-orientation:mixed;padding-right:6px;border-right:1px solid var(--line);height:60px;display:flex;align-items:center;justify-content:center}
+  .routebar .chips{display:flex;flex-wrap:wrap;gap:5px;overflow:hidden;min-width:0;align-content:center}
+  .rchip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:5px;border:1px solid rgba(34,211,238,.2);background:rgba(4,18,30,.65);cursor:pointer;transition:.18s}
+  .rchip:hover{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.12)}
+  .rchip.sel{border-color:var(--gold);background:rgba(240,198,116,.12)}
+  .rchip b{width:17px;height:17px;border-radius:4px;display:grid;place-items:center;font-size:9.5px;background:rgba(34,211,238,.16);color:#a8f0fb;border:1px solid rgba(34,211,238,.4)}
+  .rchip span{font-size:10px;color:#c7e6ed;white-space:nowrap}
+  .rchip .arrow{color:rgba(34,211,238,.4);font-size:9px;margin-left:2px}
+
+  /* AI 智能体 */
+  .ai{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+  .ai:after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.14),transparent 70%);pointer-events:none}
+  .aihead{display:flex;align-items:center;gap:11px;padding:13px 15px 11px;border-bottom:1px solid var(--line)}
+  .avatar{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(34,211,238,.22),rgba(45,212,191,.14));border:1px solid rgba(34,211,238,.5);box-shadow:0 0 18px rgba(34,211,238,.25);position:relative}
+  .avatar svg{width:24px;height:24px}
+  .avatar .on{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#34d399;border:2px solid #03121c;box-shadow:0 0 8px #34d399}
+  .aihead .who b{font-size:14.5px;letter-spacing:.05em}
+  .aihead .who small{display:block;font-size:9px;letter-spacing:.2em;color:var(--faint);margin-top:2px;font-family:"DIN Alternate",monospace}
+  .aihead .st{margin-left:auto;font-size:9px;color:#5eead4;display:flex;align-items:center;gap:4px;letter-spacing:.12em}
+  .aihead .st i{width:5px;height:5px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+  .chat{flex:1;overflow:hidden auto;padding:12px 15px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}
+  .chat::-webkit-scrollbar{width:4px}.chat::-webkit-scrollbar-thumb{background:rgba(34,211,238,.3);border-radius:4px}
+  .msg{max-width:93%;padding:9px 12px;border-radius:9px;font-size:12px;line-height:1.65;white-space:pre-wrap}
+  .msg.bot{align-self:flex-start;background:rgba(8,32,46,.9);border:1px solid rgba(34,211,238,.22);border-bottom-left-radius:2px}
+  .msg.me{align-self:flex-end;background:linear-gradient(135deg,rgba(34,211,238,.9),rgba(45,212,191,.8));color:#021016;font-weight:600;border-bottom-right-radius:2px}
+  .msg.typing{display:flex;gap:4px;align-items:center;color:var(--muted)}
+  .msg.typing i{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:blink 1.2s infinite}
+  .msg.typing i:nth-child(2){animation-delay:.2s}.msg.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  .qchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 15px 10px}
+  .aistart{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin-top:4px;flex:1}
+  .astart{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-radius:7px;border:1px solid rgba(34,211,238,.22);background:rgba(4,18,30,.55);cursor:pointer;transition:.16s}
+  .astart:hover{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.1);box-shadow:0 0 16px rgba(34,211,238,.12)}
+  .astart b{display:block;font-size:11.5px;color:#dff7fb;margin-bottom:2px;letter-spacing:.04em}
+  .astart span{font-size:9px;color:var(--faint);line-height:1.5}
+  .live{display:inline-flex;align-items:center;gap:4px}
+  .live:before{content:"";width:5px;height:5px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;animation:blink 1.4s infinite}  .qchip{font-size:10.5px;padding:4px 9px;border-radius:999px;border:1px solid rgba(34,211,238,.28);background:rgba(4,18,30,.6);color:#a8dfe8;cursor:pointer;transition:.15s}
+  .qchip:hover{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.6)}
+  .aiinput{display:flex;gap:7px;padding:0 15px 14px}
+  .aiinput input{flex:1;height:36px;border-radius:6px;border:1px solid rgba(34,211,238,.28);background:rgba(2,12,20,.85);color:#e6f7fb;padding:0 12px;font-size:12px;outline:none}
+  .aiinput input:focus{border-color:rgba(34,211,238,.7);box-shadow:0 0 14px rgba(34,211,238,.18)}
+  .aiinput .send{width:64px;height:36px;border-radius:6px;border:1px solid rgba(34,211,238,.6);background:linear-gradient(135deg,rgba(34,211,238,.9),rgba(45,212,191,.8));color:#021016;font-weight:700;font-size:12px;cursor:pointer}
+  .aiinput .mic{width:36px;height:36px;border-radius:6px;border:1px solid rgba(34,211,238,.3);background:rgba(4,18,30,.7);color:#a8dfe8;cursor:pointer}
+
+  /* 播报 */
+  .notice{flex:0 0 200px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .notice .list{flex:1;overflow:hidden auto;padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
+  .notice .list::-webkit-scrollbar{display:none}
+  .nrow{display:flex;gap:8px;font-size:10.5px;line-height:1.5;color:#a9ccd4}
+  .nrow time{flex:0 0 auto;color:var(--faint);font-family:"DIN Alternate",monospace;font-size:9.5px;padding-top:1px}
+  .nrow .tx{flex:1}
+  .nrow .tx em{font-style:normal;color:var(--gold)}
+
+  /* 底部 */
+  footer{flex:0 0 32px;display:flex;align-items:center;gap:16px;padding:0 26px;font-size:9.5px;color:var(--faint);border-top:1px solid rgba(34,211,238,.14);background:rgba(2,8,14,.7);letter-spacing:.06em}
+  footer .ok{color:#5eead4}
+  footer .sep{opacity:.4}
+  footer .mq{flex:1;overflow:hidden;white-space:nowrap}
+  footer .mq span{display:inline-block;animation:mq 30s linear infinite;padding-left:100%}
+
+  /* 弹窗 */
+  #modal{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(1,5,10,.78);backdrop-filter:blur(6px)}
+  #modal.on{display:flex}
+  .mbox{width:720px;max-width:88%;border-radius:12px;border:1px solid rgba(34,211,238,.4);background:linear-gradient(165deg,rgba(6,26,40,.98),rgba(2,10,18,.99));box-shadow:0 0 60px rgba(34,211,238,.18),0 30px 90px rgba(0,0,0,.8);overflow:hidden}
+  .mhd{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+  .mhd .no{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.5);color:var(--cyan);font-weight:800;font-family:"DIN Alternate",monospace}
+  .mhd b{font-size:16px;letter-spacing:.05em}
+  .mhd small{display:block;font-size:9.5px;color:var(--faint);margin-top:2px;letter-spacing:.1em}
+  .mhd .x{margin-left:auto;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:transparent;color:#a8dfe8;cursor:pointer}
+  .mbd{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+  .mbd p{font-size:12.5px;line-height:1.9;color:#b7d8df}
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .mcell{padding:9px 11px;border-radius:6px;background:rgba(4,18,30,.7);border:1px solid var(--line)}
+  .mcell em{font-style:normal;font-size:9px;color:var(--faint);letter-spacing:.12em}
+  .mcell b{display:block;font-size:14px;margin-top:2px;color:#e6f7fb}
+  .mtip{font-size:10.5px;color:var(--gold);background:rgba(240,198,116,.07);border:1px dashed rgba(240,198,116,.35);border-radius:6px;padding:8px 11px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bgCanvas"></canvas>
+  <div class="noise"></div>
+  <div class="scan"></div>
+  <div class="vignette"></div>
+
+  <div id="app" class="mode">
+    <header>
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 48 48" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 22 24 8l18 14"/><path d="M10 22v18h28V22"/><path d="M17 40V29h14v11"/><path d="M24 8V5"/><circle cx="24" cy="4" r="1.4" fill="#f0c674" stroke="none"/>
+          </svg>
+        </div>
+        <div><b>中我岛村</b><small>ZHONGWODAO · RONGCHENG</small></div>
+      </div>
+      <div class="titlemid">
+        <h1>胶东织梦 · 海厝新生</h1>
+        <p>SMART WELCOME SCREEN · ENTRANCE GATE</p>
+      </div>
+      <div class="hright">
+        <div class="clock"><b id="clock">--:--:--</b><span id="date">2026年11月17日 周二</span></div>
+        <div class="weather"><i>⛅</i><div><b>16°C</b><small>多云转晴 · 东北风3级</small></div></div>
+        <button class="btn" onclick="toggleFull()">⛶ 全屏</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 左：迎宾 + KPI + 场次 -->
+      <div class="col">
+        <div class="panel welcome">
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="eyebrow"><i></i>WELCOME TO ZHONGWODAO</div>
+          <h1>欢迎光临<br><span>中我岛村</span></h1>
+          <p>97 座明代海草房、388 间老屋，四百余年向海而生。请沿官方动线游览，或直接向右侧「草小厝」提问。</p>
+          <div class="line"></div>
+          <div class="visit"><em>今日第</em><b class="num" id="visitNo">1,286</b><em>位游客 · 欢迎您</em></div>
+        </div>
+
+        <div class="panel">
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="hd"><span class="bar"></span><h3>今日实时数据</h3><span class="en">LIVE</span></div>
+          <div class="kpi">
+            <div class="cell c1"><em>今日入园</em><b class="num" id="kEnter">1,286</b><small>较昨日 +8.2%</small></div>
+            <div class="cell c2"><em>当前在园</em><b class="num" id="kStay">468</b><small>舒适承载 42%</small></div>
+            <div class="cell c3"><em>停车余位</em><b class="num" id="kPark">37</b><small>共 120 位</small></div>
+            <div class="cell c4"><em>天气 / 空气</em><b style="font-size:20px">优</b><small>16°C · 湿度 62%</small></div>
+          </div>
+        </div>
+
+        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0">
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="hd"><span class="bar"></span><h3>今日场次</h3><span class="en">SCHEDULE</span></div>
+          <div class="acts">
+            <div class="act"><time>10:30</time><span><b>海厝工坊</b> · 剪纸体验（剩 4 位）</span></div>
+            <div class="act"><time>13:30</time><span><b>海厝工坊</b> · 线上造房小游戏</span></div>
+            <div class="act"><time>15:30</time><span><b>前线总攻</b> · 沉浸式实景体验</span></div>
+            <div class="act"><time>19:30</time><span><b>滨海露营</b> · 沙滩篝火晚会</span></div>
+          </div>
+          <div class="tips">
+            <div class="tip"><b>入村免费</b>体验项目单独收费</div>
+            <div class="tip"><b>团队预约</b>请提前 1 天联系游客中心</div>
+            <div class="tip"><b>文明游览</b>勿进入已入住院落与海草床核心区</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中：导览图 -->
+      <div class="col">
+        <div class="panel mapcard">
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="hd"><span class="bar"></span><h3>全园导览 · 官方动线</h3><span class="en">OFFICIAL ROUTE ①→⑬</span></div>
+          <div class="mapwrap" id="mapwrap">
+            <svg id="vmap" viewBox="0 0 1000 562" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="maphud"><b>REAL-TIME</b><span class="live">LIVE</span> · ZONE MONITOR<br>①→⑬ ROUTE</div>
+            <div class="legend">
+              <span><i style="background:#22d3ee"></i>游览动线</span>
+              <span><i style="background:#f0c674"></i>点位</span>
+              <span><i style="background:#64748b"></i>配套</span>
+            </div>
+          </div>
+          <div class="routebar">
+            <div class="lb">官方动线</div>
+            <div class="chips" id="routeChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：AI 智能体 + 播报 -->
+      <div class="col">
+        <div class="panel ai">
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="aihead">
+            <div class="avatar">
+              <svg viewBox="0 0 48 48" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round">
+                <circle cx="24" cy="18" r="9"/><path d="M8 42c2-8 8-12 16-12s14 4 16 12"/><path d="M18 17h.01M30 17h.01"/><path d="M21 22c1.5 1.6 4.5 1.6 6 0"/>
+              </svg>
+              <span class="on"></span>
+            </div>
+            <div class="who"><b>AI 智能体 · 草小厝</b><small>VILLAGE AI AGENT · ONLINE</small></div>
+            <div class="st"><i></i>在线</div>
+          </div>
+          <div class="chat" id="chat"></div>
+          <div class="qchips" id="qchips"></div>
+          <div class="aiinput">
+            <input id="aiInput" placeholder="向草小厝提问：怎么走？哪里有厕所？" onkeydown="if(event.key==='Enter')send()">
+            <button class="mic" onclick="voiceTip()" title="语音提问">🎙</button>
+            <button class="send" onclick="send()">发送</button>
+          </div>
+        </div>
+
+        <div class="panel notice">
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="hd"><span class="bar"></span><h3>实时播报</h3><span class="en">BULLETIN</span></div>
+          <div class="list" id="noticeList"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span class="ok">● 系统在线</span><span class="sep">|</span>
+      <span>闸机 4 · 摄像头 18 · 环境监测 6</span><span class="sep">|</span>
+      <div class="mq"><span>欢迎光临中我岛村 · 请沿官方动线 ①→⑬ 游览 · 观海平台日出时段限流，请提前预约 · 抗战实景体验每场 40 分钟，请按场次入场 · 停车场余位充足，新能源车可前往 B 区充电 · 如遇问题请向右侧 AI 智能体提问</span></div>
+      <span>数据演示 · 接入设备后自动刷新</span>
+    </footer>
+  </div>
+
+  <!-- 弹窗 -->
+  <div id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="mbox">
+      <div class="mhd">
+        <div class="no" id="mNo">01</div>
+        <div><b id="mName">游客中心 · 智慧大屏</b><small id="mMeta">入口服务区</small></div>
+        <button class="x" onclick="closeModal()">✕</button>
+      </div>
+      <div class="mbd">
+        <p id="mDesc"></p>
+        <div class="mgrid">
+          <div class="mcell"><em>所在分区</em><b id="mArea">入口服务区</b></div>
+          <div class="mcell"><em>建议停留</em><b id="mStay">10 分钟</b></div>
+          <div class="mcell"><em>动线序号</em><b id="mOrder">第 1 站</b></div>
+        </div>
+        <div class="mtip" id="mTip"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   配置
+   ========================================================= */
+const CFG = {
+  // 智能体端口：如有扣子/豆包等智能体 HTTP 接口，填这里（POST {question} -> {answer}）
+  AGENT_URL: ''
+};
+
+/* =========================================================
+   13 个点位（严格依据《5：项目布局.pdf》顺序与分区）
+   ①游客中心 ②生态停车场 ③文创纪念馆 ④海厝工坊 ⑤民宿接待厅
+   ⑥民宿院落群 ⑦东海转运站 ⑧地下交通站 ⑨民俗博物馆
+   ⑩支前草根 ⑪前线总攻 ⑫海草床研学·观鸟 ⑬观海平台
+   ========================================================= */
+const STOPS = [
+ {id:1, name:'游客中心 · 智慧大屏', area:'入口服务区', x:186,y:62,  stay:'10 分钟', onRoute:true,
+  desc:'入口第一站。智慧大屏实时显示客流、天气与场次；可在此问询、领取导览图，并向右侧 AI 智能体「草小厝」提问。',
+  tip:'建议先在此确认今日场次与动线，再开始游览。'},
+ {id:2, name:'生态停车场', area:'入口服务区', x:128,y:104, stay:'5 分钟', onRoute:false,
+  desc:'120 个生态车位，含 6 个大巴位与 8 个新能源充电桩；植草砖铺装，余位实时显示在大屏。',
+  tip:'A 区靠近入口，B 区为充电区，大巴请走东侧专用通道。'},
+ {id:3, name:'文创纪念馆', area:'海厝工坊·文创区', x:300,y:70, stay:'25 分钟', onRoute:true,
+  desc:'展示草小厝 IP 盲盒、AR 冰箱贴、剪纸团扇与海草房明信片，是了解村落文创的第一站。',
+  tip:'馆内可盖纪念章、寄明信片。'},
+ {id:4, name:'海厝工坊', area:'海厝工坊·文创区', x:382,y:132, stay:'40 分钟', onRoute:true,
+  desc:'海草房营造技艺传习所。可体验苫草、拍草、压脊工序，参与线上造房小游戏，跟传承人学剪“海草房”纹样。',
+  tip:'剪纸体验每场 10 人、整点开课，建议提前 10 分钟候场。'},
+ {id:5, name:'民宿接待厅', area:'海草房民宿集群', x:252,y:180, stay:'15 分钟', onRoute:true,
+  desc:'办理入住、行李寄存与导览预约。保留老屋石墙与木梁，可查询院落房态。',
+  tip:'入住 14:00 后，可先寄存行李轻装游园。'},
+ {id:6, name:'民宿院落群', area:'海草房民宿集群', x:258,y:316, stay:'—', onRoute:true,
+  desc:'12 处海草房院落改造的精品民宿，完整保留石墙、草顶、木格窗与院落肌理。',
+  tip:'院落区为住客区域，参观请保持安静。'},
+ {id:7, name:'东海转运站', area:'红色记忆核心区', x:446,y:220, stay:'30 分钟', onRoute:true,
+  desc:'威海首批革命文物。抗战时期秘密交通线枢纽，承担物资转运、情报传递与人员护送，复原了货栈与密道场景。',
+  tip:'现场教学点，团队可预约讲解，请勿触摸展品。'},
+ {id:8, name:'地下交通站', area:'红色记忆核心区', x:490,y:268, stay:'30 分钟', onRoute:true,
+  desc:'王德昇烈士故居，抗战时期中共地下交通站。土炕、夹壁墙与油灯，讲述“一盏油灯送情报”的故事。',
+  tip:'空间狭小，每批限 15 人，请跟随讲解员参观。'},
+ {id:9, name:'民俗博物馆', area:'红色记忆核心区', x:556,y:314, stay:'45 分钟', onRoute:true,
+  desc:'2,000 余件渔家民俗藏品，系统展示海草房选材、苫盖、修缮工艺与渔捕生计、婚俗节庆和村落四百年变迁。',
+  tip:'馆内有 1:1 海草房剖面模型。'},
+ {id:10, name:'支前草根', area:'沉浸式抗战体验区', x:452,y:400, stay:'40 分钟', onRoute:true,
+  desc:'以“支前接力”为主题的实景体验点，结合声光电与 NPC 互动，还原胶东支前场景。',
+  tip:'每场 40 分钟、限 30 人，请在游客中心领取场次手环。'},
+ {id:11, name:'前线总攻', area:'沉浸式抗战体验区', x:574,y:432, stay:'40 分钟', onRoute:true,
+  desc:'“破晓总攻”实景演出与体验区，还原海防斗争场景，可参与任务式体验。',
+  tip:'场次 11:00 / 14:00 / 16:00，建议提前 15 分钟入场。'},
+ {id:12, name:'海草床研学 · 观鸟', area:'滨海研学与露营区', x:704,y:362, stay:'30 分钟', onRoute:true,
+  desc:'海草床生态研学基地与观鸟点，可观察潮间带生物与候鸟，配套滨海露营与研学课程。',
+  tip:'涨潮时段观鸟最佳，请勿进入海草床踩踏。'},
+ {id:13, name:'观海平台', area:'滨海研学与露营区', x:724,y:494, stay:'20 分钟', onRoute:true,
+  desc:'伸入海面的木质观景平台，看日出、听涛、拍海草房与海岸线同框，是全村最佳取景位。',
+  tip:'日出约 06:40，限流 80 人，需提前预约。'}
+];
+
+// 官方动线：①→③→④→⑤→⑥→⑦→⑧→⑨→⑩→⑪→⑫→⑬（②为配套，不入动线）
+const ROUTE = [1,3,4,5,6,7,8,9,10,11,12,13];
+
+const AREAS = [
+  {n:'入口服务区', x:96,y:26},
+  {n:'海厝工坊·文创区', x:436,y:52},
+  {n:'海草房民宿集群', x:120,y:240},
+  {n:'红色记忆核心区', x:604,y:182},
+  {n:'沉浸式抗战体验区', x:520,y:486},
+  {n:'滨海研学与露营区', x:802,y:408}
+];
+
+const SHORT = {1:'游客中心',2:'停车场',3:'文创馆',4:'海厝工坊',5:'民宿接待',6:'民宿院落',7:'转运站',8:'交通站',9:'博物馆',10:'支前草根',11:'前线总攻',12:'海草床',13:'观海平台'};
+
+const NOTICES = [
+  {t:'10:24',x:'入口客流平稳，当前在园 <em>468</em> 人，舒适承载 42%。'},
+  {t:'10:21',x:'前线总攻 11:00 场次余票 <em>6</em> 张，请到游客中心领取手环。'},
+  {t:'10:18',x:'海草床研学·观鸟涨潮时段，观鸟效果最佳。'},
+  {t:'10:12',x:'海厝工坊剪纸课 10:30 开课，剩余 <em>4</em> 个名额。'},
+  {t:'10:05',x:'停车场 A 区余位 <em>37</em>，B 区充电桩空闲 5 个。'}
+];
+
+/* =========================================================
+   工具
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const byId = id => STOPS.find(s=>s.id===id);
+
+/* =========================================================
+   适配
+   ========================================================= */
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  const st = $('#stage');
+  st.style.transform = 'scale('+s+')';
+  st.style.left = ((innerWidth - 1920*s)/2) + 'px';
+  st.style.top  = ((innerHeight - 1080*s)/2) + 'px';
+}
+addEventListener('resize', fit); fit();
+
+/* =========================================================
+   背景：粒子 + 网格 + 雷达
+   ========================================================= */
+(function bg(){
+  const c = $('#bgCanvas'), x = c.getContext('2d');
+  let w,h,pts=[],t=0;
+  function rs(){
+    w=c.width=innerWidth; h=c.height=innerHeight;
+    pts = Array.from({length:70},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.4,s:Math.random()*.3+.08}));
+  }
+  rs(); addEventListener('resize', rs);
+  function grid(){
+    x.strokeStyle='rgba(34,211,238,.05)'; x.lineWidth=1;
+    for(let i=0;i<w;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();}
+    for(let j=0;j<h;j+=64){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke();}
+  }
+  function radar(){
+    const cx=w*0.72, cy=h*0.42, R=Math.min(w,h)*0.34;
+    x.save();
+    x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.strokeStyle='rgba(34,211,238,.11)'; x.stroke();
+    x.beginPath(); x.arc(cx,cy,R*0.66,0,Math.PI*2); x.stroke();
+    x.beginPath(); x.arc(cx,cy,R*0.33,0,Math.PI*2); x.stroke();
+    const a=t*0.6;
+    const g=x.createLinearGradient(cx,cy,cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    g.addColorStop(0,'rgba(34,211,238,.26)'); g.addColorStop(1,'rgba(34,211,238,0)');
+    x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a-0.35,a); x.closePath(); x.fillStyle=g; x.fill();
+    x.restore();
+  }
+  (function loop(){
+    x.clearRect(0,0,w,h);
+    grid(); radar();
+    pts.forEach(p=>{
+      p.y -= p.s; if(p.y<-5){p.y=h+5;p.x=Math.random()*w;}
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,Math.PI*2);
+      x.fillStyle='rgba(34,211,238,'+(0.15+Math.random()*0.25)+')'; x.fill();
+    });
+    t+=0.016; requestAnimationFrame(loop);
+  })();
+})();
+
+/* =========================================================
+   时钟
+   ========================================================= */
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+function tick(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  $('#clock').textContent = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  $('#date').textContent = d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+WD[d.getDay()];
+}
+setInterval(tick,1000); tick();
+
+/* =========================================================
+   地图
+   ========================================================= */
+let mapScale=1, mapX=0, mapY=0;
+function applyMap(){ const m=$('#vmap'); m.style.transform='translate('+mapX+'px,'+mapY+'px) scale('+mapScale+')'; m.style.transformOrigin='50% 50%'; }
+function zoom(k){ mapScale=Math.max(.7,Math.min(5,mapScale*k)); applyMap(); }
+function resetMap(){ mapScale=1;mapX=0;mapY=0;applyMap(); }
+
+function renderMap(){
+  const land = 'M40,20 L980,20 L980,438 L930,470 L860,500 L760,520 L620,530 L470,528 L330,516 L200,492 L110,452 L50,396 L28,300 L26,150 Z';
+  const sea  = 'M0,470 L200,470 L330,500 L470,514 L620,516 L760,506 L880,486 L980,452 L980,562 L0,562 Z';
+  const roads = [
+    'M186,62 L252,180 L258,316 L250,516',
+    'M128,104 L252,180',
+    'M186,62 L300,70 L382,132',
+    'M382,132 L446,220 L490,268 L556,314',
+    'M258,316 L446,220',
+    'M556,314 L452,400 L574,432',
+    'M574,432 L704,362 L724,494',
+    'M252,180 L452,400',
+    'M704,362 L860,300',
+    'M20,536 L980,528'
+  ];
+  let houses='';
+  const cl=[[150,110,6],[205,140,5],[300,110,5],[350,150,4],[180,240,6],[210,290,5],[180,350,6],[250,380,4],[430,300,5],[470,330,4],[520,290,5],[430,380,4],[520,420,5],[620,420,4],[680,440,4]];
+  cl.forEach(([cx,cy,n])=>{
+    for(let i=0;i<n;i++){
+      const dx=(i%3)*13-13, dy=Math.floor(i/3)*12-4;
+      houses += '<rect x="'+(cx+dx)+'" y="'+(cy+dy)+'" width="9" height="7" rx="1.2" fill="#2a6b74" opacity=".45"/>';
+    }
+  });
+  let ponds='';
+  [[646,286],[672,286],[698,286],[646,312],[672,312],[698,312]].forEach(([x,y])=>{
+    ponds += '<rect x="'+x+'" y="'+y+'" width="22" height="20" rx="2" fill="rgba(34,211,238,.14)" stroke="rgba(34,211,238,.35)"/>';
+  });
+  const lx = id => byId(id).x, ly = id => byId(id).y;
+  let routePath = 'M'+ROUTE.map(id=>lx(id)+','+ly(id)).join(' L');
+
+  const nodes = STOPS.map(s=>{
+    const on = s.onRoute;
+    const col = on ? '#f0c674' : '#64748b';
+    return '<g class="mk" data-id="'+s.id+'" onclick="openStop('+s.id+')">'+
+      '<circle class="ring" cx="'+s.x+'" cy="'+s.y+'" r="15" fill="'+col+'"/>'+
+      '<circle class="core" cx="'+s.x+'" cy="'+s.y+'" r="11.5" fill="'+(on?'#0b2530':'#101c26')+'" stroke="'+col+'" stroke-width="2"/>'+
+      '<text class="nv" x="'+s.x+'" y="'+(s.y+3.6)+'" text-anchor="middle" fill="'+col+'">'+s.id+'</text>'+
+      '<text x="'+s.x+'" y="'+(s.y-18)+'" text-anchor="middle">'+s.name+'</text>'+
+    '</g>';
+  }).join('');
+
+  const areas = AREAS.map(a=>'<text class="area" x="'+a.x+'" y="'+a.y+'" text-anchor="middle">'+a.n+'</text>').join('');
+
+  $('#vmap').innerHTML =
+  '<defs>'+
+    '<linearGradient id="landG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2b34"/><stop offset=".55" stop-color="#0b3540"/><stop offset="1" stop-color="#082530"/></linearGradient>'+
+    '<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04222e"/><stop offset="1" stop-color="#021620"/></linearGradient>'+
+    '<filter id="glow"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+  '</defs>'+
+  '<rect x="0" y="0" width="1000" height="562" fill="#020b12"/>'+
+  '<path d="'+sea+'" fill="url(#seaG)"/>'+
+  '<path d="'+land+'" fill="url(#landG)" stroke="rgba(34,211,238,.38)" stroke-width="1.2"/>'+
+  '<path d="'+land+'" fill="none" stroke="rgba(34,211,238,.35)" stroke-width="1" filter="url(#glow)"/>'+
+  ponds + houses +
+  roads.map(d=>'<path d="'+d+'" fill="none" stroke="rgba(148,197,205,.16)" stroke-width="6" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="rgba(34,211,238,.18)" stroke-width="1.2"/>').join('')+
+  '<path d="'+routePath+'" fill="none" stroke="rgba(34,211,238,.28)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>'+
+  '<path d="'+routePath+'" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+
+  '<path class="routeFlow" d="'+routePath+'" fill="none" stroke="#f0c674" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<text x="930" y="552" text-anchor="end" font-size="9" fill="rgba(34,211,238,.5)" letter-spacing="3">滨海大道 G228</text>'+
+  '<text x="820" y="330" font-size="20" fill="rgba(34,211,238,.12)" letter-spacing="10">黄 海</text>'+
+  '<g transform="translate(952,64)"><circle r="16" fill="none" stroke="rgba(34,211,238,.3)"/><path d="M0,-10 L4,5 L0,2 L-4,5 Z" fill="rgba(240,198,116,.8)"/><text y="-21" text-anchor="middle" font-size="8" fill="rgba(34,211,238,.6)">N</text></g>'+
+  areas + nodes;
+}
+
+/* =========================================================
+   动线条
+   ========================================================= */
+function renderChips(){
+  const el = $('#routeChips');
+  el.innerHTML = ROUTE.map((id,i)=>{
+    const s = byId(id);
+    return '<div class="rchip" data-id="'+id+'" onclick="focusStop('+id+')"><b>'+id+'</b><span>'+(SHORT[id]||s.name)+'</span>'+(i<ROUTE.length-1?'<span class="arrow">›</span>':'')+'</div>';
+  }).join('');
+}
+
+/* =========================================================
+   选中 / 弹窗
+   ========================================================= */
+function selectStop(id){
+  document.querySelectorAll('.mk').forEach(m=>m.classList.toggle('sel', +m.dataset.id===id));
+  document.querySelectorAll('.rchip').forEach(m=>m.classList.toggle('sel', +m.dataset.id===id));
+}
+function focusStop(id){
+  selectStop(id);
+  openStop(id);
+}
+function openStop(id){
+  const s = byId(id); if(!s) return;
+  selectStop(id);
+  const order = ROUTE.indexOf(id);
+  $('#mNo').textContent = String(id).padStart(2,'0');
+  $('#mName').textContent = s.name;
+  $('#mMeta').textContent = s.area + (s.onRoute?' · 官方动线第 '+(order+1)+' 站':' · 配套点位');
+  $('#mDesc').textContent = s.desc;
+  $('#mArea').textContent = s.area;
+  $('#mStay').textContent = s.stay;
+  $('#mOrder').textContent = s.onRoute ? '第 '+(order+1)+' 站' : '配套';
+  $('#mTip').textContent = '小贴士：' + s.tip;
+  $('#modal').classList.add('on');
+}
+function closeModal(){ $('#modal').classList.remove('on'); }
+
+/* =========================================================
+   AI 智能体
+   ========================================================= */
+const GREET = '您好，我是草小厝，中我岛村的 AI 讲解员。想问路线、海草房、停车、红色遗址、抗战体验还是观海？直接问我就好。';
+const QA = [
+  {k:['路线','怎么走','动线','顺序','游览'], a:'官方动线是：①游客中心·智慧大屏 → ③文创纪念馆 → ④海厝工坊 → ⑤民宿接待厅 → ⑥民宿院落群 → ⑦东海转运站 → ⑧地下交通站 → ⑨民俗博物馆 → ⑩支前草根 → ⑪前线总攻 → ⑫海草床研学·观鸟 → ⑬观海平台。②生态停车场是配套，不在游览动线上。全程约 3.5 小时。'},
+  {k:['海草房','草顶','老屋','建筑'], a:'村里现存明代以来的海草房 97 座、388 间。草顶用大叶藻层层苫盖，冬暖夏凉。在④海厝工坊能看苫草工序，⑨民俗博物馆有 1:1 剖面模型。'},
+  {k:['停车','车位','开车','自驾'], a:'②生态停车场共 120 个车位，含 6 个大巴位和 8 个新能源充电桩，余位会显示在入口大屏上。A 区靠近入口，B 区是充电区。'},
+  {k:['文创','盲盒','冰箱贴','剪纸','工坊','非遗'], a:'③文创纪念馆有草小厝盲盒、AR 冰箱贴、剪纸团扇；④海厝工坊可以跟传承人学剪“海草房”纹样、体验苫草，还能玩线上造房小游戏。'},
+  {k:['民宿','住宿','住哪','院落'], a:'⑤民宿接待厅办理入住与寄存，⑥是 12 处海草房院落改造的民宿，石墙草顶、木格窗都保留着。入住 14:00 后。'},
+  {k:['红色','遗址','转运站','交通站','王德昇','党史'], a:'⑦东海转运站、⑧地下交通站（王德昇故居）都是威海首批革命文物，是党史学习与红色研学的现场教学点，可预约讲解。'},
+  {k:['抗战','体验','演出','前线','支前'], a:'⑩支前草根、⑪前线总攻是沉浸式抗战体验区，每场 40 分钟、限 30 人，场次 11:00 / 14:00 / 16:00，请到游客中心领取场次手环。'},
+  {k:['观海','日出','平台','拍照','打卡'], a:'⑬观海平台伸入海面，是看日出和拍“海草房+海岸线”的最佳位置，日出约 06:40，限流 80 人，需要提前预约。'},
+  {k:['露营','帐篷','晚上','夜','篝火'], a:'⑫滨海研学与露营区有沙滩帐篷、星空电影和篝火晚会，19:30 开始篝火；涨潮时段观鸟效果最好。'},
+  {k:['吃','海鲜','特产','无花果','饭'], a:'村里有无花果、荣成海鲜等特产，③文创馆和⑤民宿接待厅都能买到伴手礼；团队用餐可在民宿接待厅预订。'},
+  {k:['厕','卫生间','休息','服务','母婴'], a:'游客中心、文创馆、博物馆、民宿接待厅都设有卫生间与休息区；母婴室在游客中心，轮椅与婴儿车可在入口免费借用。'},
+  {k:['门票','预约','时间','开放'], a:'全村 08:00–18:00 开放，入村免费，部分体验项目单独收费；观海平台日出、抗战实景体验需要提前预约。'}
+];
+function builtin(q){
+  for(const it of QA){ if(it.k.some(k=>q.includes(k))) return it.a; }
+  return '这个问题我记下了。您可以问我：官方动线怎么走、海草房的故事、停车、文创与剪纸、民宿、红色遗址、抗战体验、观海与露营。';
+}
+async function ask(q){
+  if(CFG.AGENT_URL){
+    try{
+      const r = await fetch(CFG.AGENT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+      const j = await r.json();
+      return j.answer || j.reply || j.content || builtin(q);
+    }catch(e){ /* 接口不通则回落 */ }
+  }
+  return builtin(q);
+}
+function push(role,text){
+  const box=$('#chat'); const el=document.createElement('div');
+  el.className='msg '+role; el.textContent=text; box.appendChild(el); box.scrollTop=box.scrollHeight;
+}
+function typing(on){
+  let el=document.querySelector('.msg.typing');
+  if(on){
+    if(el) return;
+    el=document.createElement('div'); el.className='msg bot typing';
+    el.innerHTML='<i></i><i></i><i></i>';
+    $('#chat').appendChild(el); $('#chat').scrollTop=$('#chat').scrollHeight;
+  } else if(el){ el.remove(); }
+}
+async function send(text){
+  const input=$('#aiInput');
+  const q=(text||input.value||'').trim(); if(!q) return;
+  hideStart();
+  push('me',q); input.value=''; typing(true);
+  const a = await ask(q);
+  typing(false); push('bot',a);
+}
+function voiceTip(){
+  push('bot','（语音提问演示）您可以说：“怎么走？”“哪里能停车？”“海草房有什么故事？”——正式部署后可接入语音识别。');
+}
+function initAI(){
+  push('bot',GREET);
+  const topics = [
+    ['官方动线','①→⑬ 怎么走、顺序'],
+    ['海草房','97 座草顶老屋的故事'],
+    ['停车','车位、充电桩、余位'],
+    ['文创·剪纸','盲盒、冰箱贴、工坊体验'],
+    ['红色遗址','转运站、交通站、讲解'],
+    ['抗战体验','场次、时长、手环'],
+    ['观海·露营','日出、观鸟、篝火'],
+    ['卫生间·服务','休息区、母婴室、借用']
+  ];
+  const qmap = {
+    '官方动线':'官方动线怎么走？','海草房':'海草房有什么故事？','停车':'哪里停车？',
+    '文创·剪纸':'有什么文创？','红色遗址':'红色遗址怎么参观？','抗战体验':'抗战体验怎么玩？',
+    '观海·露营':'观海平台几点最好？','卫生间·服务':'卫生间和休息区在哪？'
+  };
+  const box = document.createElement('div');
+  box.className = 'aistart'; box.id = 'aiStart';
+  box.innerHTML = topics.map(t=>'<div class="astart" onclick="send(\''+qmap[t[0]]+'\');hideStart()"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join('');
+  $('#chat').appendChild(box);
+  const qs=['官方动线怎么走？','海草房有什么故事？','哪里停车？','有什么文创？','抗战体验怎么玩？','观海平台几点最好？'];
+  $('#qchips').innerHTML = qs.map(q=>'<span class="qchip" onclick="send(\''+q+'\');hideStart()">'+q+'</span>').join('');
+}
+function hideStart(){ const b=document.getElementById('aiStart'); if(b) b.remove(); }
+
+/* =========================================================
+   播报
+   ========================================================= */
+function renderNotices(){
+  $('#noticeList').innerHTML = NOTICES.map(n=>'<div class="nrow"><time>'+n.t+'</time><div class="tx">'+n.x+'</div></div>').join('');
+}
+
+/* =========================================================
+   实时数据
+   ========================================================= */
+let enter=1286, stay=468, park=37;
+function sim(){
+  enter += Math.round(Math.random()*2);
+  stay = Math.max(320, Math.min(640, stay + Math.round((Math.random()-0.48)*9)));
+  park = Math.max(4, Math.min(96, park + Math.round((Math.random()-0.55)*4)));
+  $('#kEnter').textContent = fmt(enter);
+  $('#kStay').textContent = fmt(stay);
+  $('#kPark').textContent = park;
+  $('#visitNo').textContent = fmt(enter);
+}
+setInterval(sim, 4000);
+
+function toggleFull(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+/* =========================================================
+   初始化
+   ========================================================= */
+renderMap();
+renderChips();
+renderNotices();
+initAI();
+const h = location.hash.match(/^#z(\d+)/);
+if(h){ setTimeout(()=>openStop(+h[1]), 300); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
+
+
+
+

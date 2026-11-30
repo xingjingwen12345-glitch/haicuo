@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f293a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="海厝寻迹电子集章">
+    <title>海厝寻迹·中我岛村数智电子集章系统</title>
+    <script>
+        // CDN 加载失败时记录，便于在页面内给出离线提示（保证手机上不白屏）
+        function onCdnError(name) {
+            (window.__cdnErrors = window.__cdnErrors || []).push(name);
+        }
+    </script>
+    <!-- Tailwind CSS（离线不可用时页面将提示） -->
+    <script src="https://cdn.tailwindcss.com" onerror="onCdnError('tailwind')"></script>
+    <!-- Font Awesome Icons（jsDelivr 国内访问更稳） -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" onerror="onCdnError('fontawesome')">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ocean: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#1e6091',
+                            600: '#184e77',
+                            700: '#0f3554',
+                            800: '#0a243a'
+                        },
+                        cinnabar: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#c8232c',
+                            600: '#a81820',
+                            700: '#881117'
+                        },
+                        seaweed: {
+                            100: '#f5ebe0',
+                            200: '#e3d5ca',
+                            500: '#8d6e63',
+                            700: '#5d4037'
+                        },
+                        sand: {
+                            50: '#fdfbf7',
+                            100: '#f8f3e6',
+                            200: '#efe5cc'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif SC"', '"Songti SC"', 'STSong', 'SimSun', 'serif'],
+                        sans: ['"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+            background-color: #0f293a;
+            background-image: radial-gradient(circle at 20% 20%, rgba(30, 96, 145, 0.35) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 80%, rgba(200, 35, 44, 0.2) 0%, transparent 50%);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .font-title {
+            font-family: "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
+        }
+        /* Paper texture background */
+        .bg-paper {
+            background-color: #fdfbf7;
+            background-image: radial-gradient(#e5dec9 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+        }
+        /* Stamp Imprint Animation */
+        @keyframes stampSlam {
+            0% { transform: scale(2.6) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(0.92) rotate(3deg); opacity: 1; }
+            80% { transform: scale(1.04) rotate(-2deg); }
+            100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+        }
+        .animate-stamp {
+            animation: stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* NFC Ripple Animation */
+        @keyframes nfcRipple {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .nfc-ring-1 { animation: nfcRipple 1.6s infinite ease-out; }
+        .nfc-ring-2 { animation: nfcRipple 1.6s infinite ease-out 0.5s; }
+        .nfc-ring-3 { animation: nfcRipple 1.6s infinite ease-out 1.0s; }
+
+        /* Physical Stamp Handle Press Animation */
+        .stamp-handle {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .stamp-handle.pressing {
+            transform: translateY(42px) scale(0.94);
+        }
+
+        /* Map Pin Pulse */
+        @keyframes pinPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.12); }
+        }
+        .map-pin-active {
+            animation: pinPulse 2s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.04); }
+        ::-webkit-scrollbar-thumb { background: rgba(141, 110, 99, 0.35); border-radius: 9999px; }
+
+        /* Paper-cut Jagged Border Effect */
+        .papercut-card {
+            border: 2px solid #c8232c;
+            box-shadow: 0 4px 15px -3px rgba(200, 35, 44, 0.15), inset 0 0 0 3px #fdfbf7, inset 0 0 0 4px rgba(200, 35, 44, 0.3);
+        }
+
+        /* NFC 压屏金色粒子散开动效 */
+        @keyframes goldBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
+        }
+        .gold-particle {
+            position: absolute;
+            left: 50%;
+            top: 42%;
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #fef3c7 0%, #f59e0b 60%, #d97706 100%);
+            box-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+            pointer-events: none;
+            z-index: 60;
+            animation: goldBurst 0.72s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Top Global Bar (Competition Demo Switcher) -->
+    <header class="w-full bg-ocean-800/95 backdrop-blur-md border-b border-white/10 text-white px-3 sm:px-6 py-2.5 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cinnabar-500 to-amber-600 flex items-center justify-center shadow-md border border-white/20">
+                    <i class="fa-solid fa-stamp text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-title font-bold text-base sm:text-lg tracking-wide text-amber-100">胶东织梦，海厝新生</span>
+                        <span class="hidden md:inline-block text-xs bg-cinnabar-600/90 text-white px-2 py-0.5 rounded-full border border-red-300/30">山东省乡村振兴大赛演示系统</span>
+                    </div>
+                    <p class="text-[11px] text-sky-200/80 hidden sm:block">威海荣成市俚岛镇中我岛村 · “数智+红色文旅”活态保护平台</p>
+                </div>
+            </div>
+
+            <!-- View Mode & Quick Demo Actions -->
+            <div class="flex items-center gap-2">
+                <div class="bg-ocean-700 p-1 rounded-xl flex items-center border border-white/10 text-xs sm:text-sm">
+                    <button id="btnViewTourist" onclick="switchSystemView('tourist')" class="px-3 py-1.5 rounded-lg font-medium transition-all bg-amber-500 text-slate-950 shadow">
+                        <i class="fa-solid fa-mobile-screen-button mr-1"></i>游客端 H5
+                    </button>
+                    <button id="btnViewAdmin" onclick="switchSystemView('admin')" class="px-3 py-1.5 rounded-lg font-medium transition-all text-sky-100 hover:text-white">
+                        <i class="fa-solid fa-chart-pie mr-1"></i>管理端后台
+                    </button>
+                </div>
+                <button onclick="quickDemoUnlockAll()" title="评委演示：一键集齐印章" class="px-2.5 py-1.5 rounded-xl bg-cinnabar-600 hover:bg-cinnabar-500 text-white text-xs font-medium border border-white/20 transition shadow flex items-center gap-1">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span class="hidden sm:inline">一键演示集齐</span>
+                </button>
+                <button onclick="resetDemo()" title="重置演示：清空集章进度与核销状态" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-medium border border-white/20 transition flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden sm:inline">重置演示</span>
+                </button>
+                <button onclick="toggleSound()" id="btnSoundToggle" title="音效开关" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-200 transition">
+                    <i class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-0 sm:px-6 py-0 sm:py-6 flex flex-col lg:flex-row gap-6 items-start justify-center">
+
+        <!-- ==================== VIEW 1: TOURIST MOBILE H5 & DESKTOP COMPANION ==================== -->
+        <div id="touristSystemContainer" class="w-full flex flex-col lg:flex-row gap-6 items-center lg:items-start justify-center">
+
+            <!-- Left Desktop Companion Panel (Visible on large screens to explain project highlights) -->
+            <aside class="hidden lg:flex flex-col gap-4 w-80 shrink-0 text-white">
+                <div class="bg-ocean-800/80 backdrop-blur-md border border-white/15 rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center gap-2 text-amber-300 font-title font-bold text-base mb-2">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>中我岛村·数智文旅导览</span>
+                    </div>
+                    <p class="text-xs text-sky-100/80 leading-relaxed mb-4">
+                        中我岛村现存明代以来海草房<strong class="text-amber-300">97座388间</strong>，拥有王德昇地下交通站、胶东东海转运站等红色遗存。本程序以<strong>“NFC电子印章+红色叙事+非遗剪纸”</strong>串联全村7大核心点位。
+                    </p>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                            <div class="font-bold text-amber-200 mb-1"><i class="fa-solid fa-microchip mr-1.5"></i>双通道防作弊核验</div>
+                            <p class="text-sky-100/75">支持“NFC实体印章压屏感应”与“点位红色暗语/知识问答”双通道盖章。</p>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                            <div class="font-bold text-red-300 mb-1"><i class="fa-solid fa-scissors mr-1.5"></i>非遗海派剪纸动态章</div>
+                            <p class="text-sky-100/75">融合威海非遗传承人张延茹老师剪纸纹样，每枚印章均为原创动态剪纸画。</p>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                            <div class="font-bold text-emerald-300 mb-1"><i class="fa-solid fa-gift mr-1.5"></i>阶梯式文创转化闭环</div>
+                            <p class="text-sky-100/75">集齐2/4/6枚章逐级解锁数字徽章、AR冰箱贴优惠券与专属荣誉证书。</p>
+                        </div>
+                    </div>
+                </div>
+
+                </aside>
+
+            <!-- Center Mobile H5 Simulator Frame -->
+            <div class="w-full max-w-[440px] bg-paper rounded-none lg:rounded-[28px] shadow-2xl border-0 lg:border-[6px] border-slate-900/90 overflow-hidden flex flex-col min-h-screen lg:min-h-[760px] lg:max-h-[860px] relative">
+
+                <!-- H5 Top Header Banner -->
+                <div class="bg-gradient-to-r from-ocean-700 via-ocean-600 to-ocean-700 text-white px-4 pt-3 pb-3.5 relative overflow-hidden shrink-0">
+                    <!-- Decorative Wave SVG -->
+                    <svg class="absolute bottom-0 left-0 w-full h-4 text-sand-50/15" preserveAspectRatio="none" viewBox="0 0 1440 54">
+                        <path fill="currentColor" d="M0 22L120 16.7C240 11 480 1.00001 720 0.700012C960 1.00001 1200 11 1320 16.7L1440 22V54H1320C1200 54 960 54 720 54C480 54 240 54 120 54H0V22Z"></path>
+                    </svg>
+
+                    <div class="flex items-center justify-between relative z-10">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs bg-cinnabar-500 text-white px-2 py-0.5 rounded-md font-bold tracking-wider">海厝寻迹</span>
+                                <span class="text-xs text-amber-200 font-medium"><i class="fa-solid fa-location-dot mr-1"></i>荣成·中我岛村</span>
+                            </div>
+                            <h1 class="font-title font-bold text-lg tracking-wide mt-0.5 text-white">胶东红色海草房数字护照</h1>
+                        </div>
+                        <!-- Stamp Progress Pill -->
+                        <div onclick="switchTouristTab('passport')" class="cursor-pointer bg-black/25 hover:bg-black/35 backdrop-blur px-3 py-1.5 rounded-2xl border border-white/20 text-right transition">
+                            <div class="text-[10px] text-sky-200">集章进度</div>
+                            <div class="font-bold text-sm text-amber-300">
+                                <span id="headerStampCount">0</span><span class="text-xs text-white/70"> / 6</span>
+                                <span id="headerHiddenBadge" class="hidden ml-1 text-[10px] bg-amber-400 text-slate-950 px-1 rounded font-bold">+隐藏</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mt-2.5 bg-black/30 h-2 rounded-full overflow-hidden p-0.5 border border-white/10">
+                        <div id="headerProgressBar" class="bg-gradient-to-r from-amber-300 via-amber-400 to-cinnabar-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB CONTENT AREA ==================== -->
+                <div class="flex-1 overflow-y-auto relative">
+
+                    <!-- TAB 1: 寻迹地图 (MAP & ROUTES) -->
+                    <section id="tab-map" class="p-3.5 space-y-3.5">
+                        <!-- Route Filter Bar -->
+                        <div class="bg-white rounded-2xl p-2 shadow-sm border border-stone-200/80">
+                            <div class="text-[11px] font-bold text-stone-500 px-1 mb-1.5 flex items-center justify-between">
+                                <span><i class="fa-solid fa-route text-cinnabar-500 mr-1"></i>选择主题游览路线（点击切换高亮）：</span>
+                                <span id="routeDurationHint" class="text-ocean-600 font-medium">全村探索 · 7个点位</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 text-xs">
+                                <button onclick="selectRoute('all')" id="routeBtn-all" class="route-btn py-1.5 px-2 rounded-xl font-bold bg-ocean-600 text-white shadow-sm transition">
+                                    全景探索线
+                                </button>
+                                <button onclick="selectRoute('youth')" id="routeBtn-youth" class="route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                                    ⚡青年轻体验
+                                </button>
+                                <button onclick="selectRoute('red')" id="routeBtn-red" class="route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                                    🚩红色研学线
+                                </button>
+                            </div>
+                            <!-- 沉浸式抗战双动线高亮切换 -->
+                            <div class="mt-2 pt-2 border-t border-dashed border-stone-200">
+                                <div class="text-[11px] font-bold text-stone-500 px-1 mb-1.5 flex items-center">
+                                    <i class="fa-solid fa-person-military-rifle text-cinnabar-500 mr-1"></i>沉浸式抗战双动线（点击高亮切换）：
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                                    <button onclick="toggleWarRoute('front')" id="warBtn-front" class="war-btn py-1.5 px-2 rounded-xl font-bold bg-cinnabar-600 text-white shadow-sm transition">
+                                        <i class="fa-solid fa-flag-checkered mr-1"></i>前线冲锋线<small class="block text-[9px] font-normal opacity-80">红实虚线</small>
+                                    </button>
+                                    <button onclick="toggleWarRoute('support')" id="warBtn-support" class="war-btn py-1.5 px-2 rounded-xl font-bold bg-amber-500 text-slate-950 shadow-sm transition">
+                                        <i class="fa-solid fa-truck-arrow-right mr-1"></i>后备支援线<small class="block text-[9px] font-normal opacity-80">橙色虚线</small>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Hand-Drawn Style Village Map -->
+                        <div class="relative w-full aspect-[4/3.4] rounded-2xl overflow-hidden shadow-md border-2 border-seaweed-500/40 bg-[#d8e8c8]">
+                            <!-- SVG Watercolor Village Map matching our generated planning map -->
+                            <svg viewBox="0 0 500 420" class="w-full h-full object-cover">
+                                <defs>
+                                    <linearGradient id="seaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#7ec8e3"/>
+                                        <stop offset="50%" stop-color="#3895d3"/>
+                                        <stop offset="100%" stop-color="#1261a0"/>
+                                    </linearGradient>
+                                    <pattern id="farmland" width="30" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-10)">
+                                        <rect width="30" height="20" fill="#cbe0b4"/>
+                                        <line x1="0" y1="0" x2="30" y2="0" stroke="#b5cf98" stroke-width="2"/>
+                                    </pattern>
+                                    <!-- 黄黑斜纹围封（海草房活态保护区专用） -->
+                                    <pattern id="diagHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                        <rect width="12" height="12" fill="#fbbf24"/>
+                                        <line x1="0" y1="0" x2="0" y2="12" stroke="#111827" stroke-width="3"/>
+                                    </pattern>
+                                </defs>
+
+                                <!-- Farmland Base -->
+                                <rect width="500" height="420" fill="url(#farmland)"/>
+
+                                <!-- Northwest Reservoir/Lake -->
+                                <path d="M110 25 Q135 20 155 55 L175 110 Q160 125 135 100 L105 50 Z" fill="#4ea8de" stroke="#8ecae6" stroke-width="2"/>
+                                <!-- East Eco Pond -->
+                                <path d="M315 245 Q340 230 365 215 Q395 190 410 205 Q415 220 385 235 Q355 255 335 280 Q315 290 315 245 Z" fill="#52b2cf" stroke="#a8dadc" stroke-width="2"/>
+
+                                <!-- Functional Zone Polygons (Matching the Planning Map) -->
+                                <!-- 1. West: 海草房活态保护与民宿集群区 (Warm Amber) -->
+                                <polygon points="95,165 215,135 235,305 100,295" fill="rgba(245, 158, 11, 0.22)" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3"/>
+                                <!-- 2. North/Center-East: 海厝工坊非遗与数智文创区 (Ocean Blue) -->
+                                <polygon points="205,105 405,80 420,165 225,195" fill="rgba(30, 96, 145, 0.22)" stroke="#1e6091" stroke-width="1.5" stroke-dasharray="5 3"/>
+                                <!-- 3. Center: 红色记忆与沉浸式抗战体验区 (Cinnabar Red) -->
+                                <polygon points="225,195 340,180 355,295 235,305" fill="rgba(200, 35, 44, 0.22)" stroke="#c8232c" stroke-width="1.5" stroke-dasharray="5 3"/>
+                                <!-- 4. South: 滨海生态修复与夜航研学区 (Emerald Green) -->
+                                <polygon points="245,305 435,280 455,375 265,390" fill="rgba(16, 185, 129, 0.22)" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 3"/>
+                                <!-- 5. SW: 海草房活态保护区 (Yellow-Black Diagonal Hatch Enclosure) -->
+                                <polygon points="78,300 152,288 180,364 92,378" fill="url(#diagHatch)" fill-opacity="0.26" stroke="#b45309" stroke-width="2.5"/>
+                                <!-- 6. NE: 特色果蔬农业与农家乐区 (Lime Green) -->
+                                <polygon points="328,72 470,50 488,152 343,180" fill="rgba(132, 204, 22, 0.18)" stroke="#65a30d" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+                                <!-- Sea / Ailian Bay (Bottom Right) -->
+                                <path d="M310 420 Q365 370 430 335 L500 300 L500 420 Z" fill="url(#seaGrad)"/>
+                                <path d="M300 420 Q360 365 425 330 L500 292" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 4" opacity="0.8"/>
+
+                                <!-- Seaweed House Roof Clusters (Miniature Visual Blocks) -->
+                                <g fill="#c97a53" stroke="#7f4f24" stroke-width="0.6" opacity="0.85">
+                                    <!-- Shijiazhuang Houses -->
+                                    <rect x="125" y="185" width="16" height="9" rx="1"/><rect x="145" y="185" width="16" height="9" rx="1"/><rect x="165" y="185" width="16" height="9" rx="1"/><rect x="185" y="185" width="16" height="9" rx="1"/>
+                                    <rect x="125" y="200" width="16" height="9" rx="1"/><rect x="145" y="200" width="16" height="9" rx="1"/><rect x="165" y="200" width="16" height="9" rx="1"/><rect x="185" y="200" width="16" height="9" rx="1"/>
+                                    <rect x="125" y="215" width="16" height="9" rx="1"/><rect x="145" y="215" width="16" height="9" rx="1"/><rect x="165" y="215" width="16" height="9" rx="1"/><rect x="185" y="215" width="16" height="9" rx="1"/>
+                                    <!-- Red Alley Houses -->
+                                    <rect x="250" y="215" width="18" height="10" rx="1"/><rect x="275" y="215" width="18" height="10" rx="1"/>
+                                    <rect x="250" y="232" width="18" height="10" rx="1"/><rect x="275" y="232" width="18" height="10" rx="1"/>
+                                    <rect x="255" y="265" width="18" height="10" rx="1"/><rect x="280" y="265" width="18" height="10" rx="1"/>
+                                </g>
+
+                                <!-- Major Roads -->
+                                <!-- G228 Highway -->
+                                <path d="M95 0 L95 210 Q95 310 45 420" fill="none" stroke="#eab308" stroke-width="6"/>
+                                <path d="M95 0 L95 210 Q95 310 45 420" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="6 4"/>
+                                <!-- Lidao Avenue (俚岛大道) -->
+                                <path d="M200 0 L255 420" fill="none" stroke="#94a3b8" stroke-width="7"/>
+                                <path d="M200 0 L255 420" fill="none" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="5 5"/>
+                                <!-- Binhai Avenue (滨海大道) -->
+                                <path d="M55 415 L245 305 L500 265" fill="none" stroke="#94a3b8" stroke-width="5"/>
+
+                                <!-- Dynamic Route Path Lines -->
+                                <!-- Youth Route Line (Blue Dashed) -->
+                                <path id="svgRouteYouth" d="M230 120 L232 182 L238 242 L135 205 L242 292 L435 350" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+                                <!-- Red Study Route Line (Red Dashed) -->
+                                <path id="svgRouteRed" d="M230 120 L232 182 L238 242 L242 292 L305 282 L435 350" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+                                <!-- 沉浸式抗战双动线：前线冲锋线（红实虚线） & 后备支援线（橙色虚线） -->
+                                <path id="svgRouteSupport" d="M232 239 L238 268 L245 290" fill="none" stroke="#f97316" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.85"/>
+                                <path id="svgRouteFront" d="M245 290 L272 289 L300 281" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-dasharray="11 5" stroke-linecap="round" opacity="0.85"/>
+
+                                <!-- Map Labels (仅保留本项目建设分区标注，去除原始地名) -->
+                                <text x="130" y="344" font-size="10" font-weight="bold" fill="#7c2d12" text-anchor="middle">海草房活态保护区</text>
+                                <text x="408" y="118" font-size="10" font-weight="bold" fill="#3f6212" text-anchor="middle">特色果蔬农业·农家乐区</text>
+                                <!-- Compass -->
+                                <g transform="translate(465, 32)">
+                                    <circle cx="0" cy="0" r="14" fill="rgba(255,255,255,0.85)" stroke="#334155" stroke-width="1"/>
+                                    <polygon points="0,-10 4,6 0,2 -4,6" fill="#c8232c"/>
+                                    <text x="0" y="-11" font-size="7" font-weight="bold" fill="#0f172a" text-anchor="middle">N</text>
+                                </g>
+                            </svg>
+
+                            <!-- Interactive HTML Overlay Pins for the 7 Spots -->
+                            <div id="mapPinsContainer" class="absolute inset-0">
+                                <!-- Rendered dynamically via JS -->
+                            </div>
+
+                            <!-- Floating Map Legend -->
+                            <div class="absolute bottom-2 left-2 bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-xl shadow border border-stone-200 text-[10px] space-y-0.5">
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cinnabar-500 inline-block"></span><span>未集章点位（点击打卡）</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span><span>已点亮电子章</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span>隐藏任务点位</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Selected Spot Quick Card -->
+                        <div id="selectedSpotCard" class="bg-white rounded-2xl p-3.5 shadow-md border border-stone-200 transition-all">
+                            <!-- Dynamically populated by JS -->
+                        </div>
+
+                        <!-- Spot List Quick Jump -->
+                        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-stone-200">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h3 class="font-title font-bold text-sm text-slate-800"><i class="fa-solid fa-list-check text-cinnabar-500 mr-1.5"></i>中我岛村·寻迹打卡点位一览</h3>
+                                <span class="text-[11px] text-stone-500">支持NFC压屏/暗语双通道</span>
+                            </div>
+                            <div id="spotQuickList" class="space-y-2">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TAB 2: 电子集章册 (STAMP PASSPORT) -->
+                    <section id="tab-passport" class="hidden p-3.5 space-y-4">
+                        <div class="papercut-card bg-white rounded-2xl p-4 relative overflow-hidden">
+                            <div class="flex items-center justify-between border-b border-red-100 pb-3 mb-3">
+                                <div>
+                                    <span class="text-[10px] bg-red-50 text-cinnabar-600 px-2 py-0.5 rounded font-bold border border-red-200">非遗张延茹剪纸联名</span>
+                                    <h2 class="font-title font-bold text-lg text-cinnabar-700 mt-0.5">海厝寻迹·通关文牒</h2>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs text-stone-500">已点亮印章</div>
+                                    <div class="font-title font-black text-xl text-cinnabar-600" id="passportCountText">0 / 6</div>
+                                </div>
+                            </div>
+
+                            <!-- 6 Core Stamps Grid -->
+                            <div id="passportGrid" class="grid grid-cols-2 gap-3">
+                                <!-- Populated by JS with Paper-Cut SVGs -->
+                            </div>
+
+                            <!-- 7th Hidden Stamp Slot -->
+                            <div id="hiddenStampSlot" class="mt-3 pt-3 border-t border-dashed border-amber-300">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TAB 4: 奖励兑换与荣誉证书 (REWARDS & CERTIFICATE) -->
+                    <section id="tab-rewards" class="hidden p-3.5 space-y-4">
+                        <!-- Staged Rewards Ladder (Matching Page 37 of Proposal) -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-title font-bold text-base text-slate-800"><i class="fa-solid fa-gift text-cinnabar-500 mr-1.5"></i>集章阶梯激励与文创兑换</h3>
+                                <span class="text-xs text-stone-500">凭核销码至②海厝工坊兑换</span>
+                            </div>
+
+                            <div id="rewardsListContainer" class="space-y-2.5">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Electronic Certificate & Share Poster Generator -->
+                        <div class="papercut-card bg-white rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] bg-cinnabar-500 text-white px-2 py-0.5 rounded font-bold">数字文牒</span>
+                                    <h3 class="font-title font-bold text-base text-slate-900 mt-0.5">生成个人集章荣誉证书</h3>
+                                </div>
+                                <span class="text-xs text-cinnabar-600 font-medium">支持保存分享海报</span>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <input id="certVisitorName" type="text" value="山海寻梦人" maxlength="10" placeholder="输入您的昵称..." class="flex-1 text-xs bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cinnabar-500">
+                                <select id="certThemeSelect" onchange="renderCertificateCanvas()" class="text-xs bg-stone-100 border border-stone-200 rounded-xl px-2.5 py-2 font-medium">
+                                    <option value="red">朱砂红·剪纸主题</option>
+                                    <option value="blue">海风蓝·山海主题</option>
+                                    <option value="gold">暖沙金·海厝主题</option>
+                                </select>
+                                <button onclick="renderCertificateCanvas()" class="px-3 py-2 bg-cinnabar-600 text-white rounded-xl text-xs font-bold hover:bg-cinnabar-500 transition">
+                                    刷新
+                                </button>
+                            </div>
+
+                            <!-- HTML5 Canvas Certificate Preview -->
+                            <div class="w-full flex flex-col items-center">
+                                <canvas id="certificateCanvas" width="600" height="800" class="w-full max-w-[320px] rounded-xl shadow-md border border-stone-200"></canvas>
+                                <button onclick="downloadCertificate()" class="mt-3 w-full py-2.5 bg-gradient-to-r from-cinnabar-600 to-amber-600 hover:from-cinnabar-500 hover:to-amber-500 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-download"></i>保存高清集章纪念海报
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- H5 Bottom Navigation Bar -->
+                <nav class="bg-white border-t border-stone-200 px-2 py-1.5 grid grid-cols-3 gap-1 shrink-0 z-20">
+                    <button onclick="switchTouristTab('map')" id="navBtn-map" class="nav-tab-btn flex flex-col items-center py-1 rounded-xl text-cinnabar-600 font-bold transition">
+                        <i class="fa-solid fa-map-location-dot text-base"></i>
+                        <span class="text-[11px] mt-0.5">寻迹地图</span>
+                    </button>
+                    <button onclick="switchTouristTab('passport')" id="navBtn-passport" class="nav-tab-btn flex flex-col items-center py-1 rounded-xl text-stone-500 hover:text-slate-800 transition relative">
+                        <i class="fa-solid fa-book-atlas text-base"></i>
+                        <span class="text-[11px] mt-0.5">电子章册</span>
+                    </button>
+                    <button onclick="switchTouristTab('rewards')" id="navBtn-rewards" class="nav-tab-btn flex flex-col items-center py-1 rounded-xl text-stone-500 hover:text-slate-800 transition">
+                        <i class="fa-solid fa-award text-base"></i>
+                        <span class="text-[11px] mt-0.5">好礼证书</span>
+                    </button>
+                </nav>
+
+                <!-- ==================== MODAL: NFC STAMP PRESSING & CULTURAL QUIZ ==================== -->
+                <div id="stampModal" class="hidden absolute inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+                    <div class="bg-paper w-full rounded-3xl border-2 border-cinnabar-500 shadow-2xl overflow-hidden animate-fadeIn max-h-[92%] flex flex-col">
+                        <!-- Modal Header -->
+                        <div class="bg-gradient-to-r from-cinnabar-600 to-cinnabar-700 text-white px-4 py-3 flex items-center justify-between">
+                            <div>
+                                <span id="modalSpotTag" class="text-[10px] bg-white/20 px-2 py-0.5 rounded font-bold">点位 ①</span>
+                                <h3 id="modalSpotTitle" class="font-title font-bold text-base mt-0.5">启程章·海岛初见</h3>
+                            </div>
+                            <button onclick="closeStampModal()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 flex items-center justify-center text-white">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- Channel Switcher (NFC Touch vs Cultural Quiz) -->
+                        <div class="p-3 overflow-y-auto space-y-3">
+                            <div class="bg-stone-200/80 p-1 rounded-xl grid grid-cols-2 gap-1 text-xs font-bold">
+                                <button id="channelBtnNfc" onclick="switchStampChannel('nfc')" class="py-1.5 rounded-lg bg-white text-cinnabar-600 shadow-sm transition">
+                                    <i class="fa-brands fa-nfc-symbol mr-1"></i>NFC 电子印章压屏
+                                </button>
+                                <button id="channelBtnQuiz" onclick="switchStampChannel('quiz')" class="py-1.5 rounded-lg text-stone-600 hover:text-slate-900 transition">
+                                    <i class="fa-solid fa-key mr-1"></i>红色暗语/知识问答
+                                </button>
+                            </div>
+
+                            <!-- Cultural Story Brief -->
+                            <div class="bg-amber-50/90 border border-amber-200/80 rounded-xl p-2.5 text-xs text-stone-700 leading-relaxed flex items-start gap-2">
+                                <i class="fa-solid fa-volume-high text-cinnabar-500 mt-0.5 shrink-0 cursor-pointer" onclick="speakCurrentSpotStory()" title="点击播放语音讲解"></i>
+                                <p id="modalSpotDesc"></p>
+                            </div>
+
+                            <!-- CHANNEL 1: NFC PHYSICAL STAMP PRESS AREA -->
+                            <div id="channelAreaNfc" class="bg-white rounded-2xl border-2 border-dashed border-ocean-500/50 p-4 flex flex-col items-center justify-center relative min-h-[250px]">
+                                <!-- Top 3D-style Physical Seaweed/Lighthouse NFC Stamp Handle -->
+                                <div id="nfcStampHandle" class="stamp-handle cursor-pointer flex flex-col items-center z-20" onclick="triggerNfcStampPress()">
+                                    <div class="text-[11px] font-bold text-ocean-700 bg-ocean-50 px-2.5 py-0.5 rounded-full border border-ocean-200 mb-1 shadow-sm">
+                                        👇 点击或长按印章压向屏幕感应区
+                                    </div>
+                                    <!-- SVG Physical Stamp Handle (Seaweed Roof + Lighthouse Design per Page 37) -->
+                                    <svg viewBox="0 0 120 110" class="w-24 h-20 drop-shadow-lg">
+                                        <!-- Seaweed Roof Cap -->
+                                        <path d="M25 38 L60 8 L95 38 Z" fill="#8d6e63" stroke="#5d4037" stroke-width="2.5"/>
+                                        <circle cx="60" cy="8" r="5" fill="#1e6091"/>
+                                        <!-- Handle Body -->
+                                        <rect x="38" y="38" width="44" height="42" rx="6" fill="#1e6091" stroke="#0f3554" stroke-width="2"/>
+                                        <path d="M38 52 Q49 46 60 52 T82 52" fill="none" stroke="#f8fafc" stroke-width="2.5"/>
+                                        <text x="60" y="68" font-size="8" font-weight="bold" fill="#fde68a" text-anchor="middle">海厝寻迹·NFC</text>
+                                        <!-- Stamp Base -->
+                                        <rect x="28" y="80" width="64" height="14" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+                                        <rect x="32" y="94" width="56" height="6" rx="2" fill="#c8232c"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Bottom Screen Induction Zone -->
+                                <div onclick="triggerNfcStampPress()" class="mt-2 w-36 h-36 rounded-full border-2 border-ocean-500/40 bg-ocean-50/50 flex items-center justify-center relative cursor-pointer">
+                                    <div class="absolute inset-0 rounded-full border-2 border-ocean-400 nfc-ring-1 pointer-events-none"></div>
+                                    <div class="absolute inset-0 rounded-full border-2 border-cinnabar-400 nfc-ring-2 pointer-events-none"></div>
+                                    <div id="nfcTargetPreview" class="text-center px-3">
+                                        <i class="fa-solid fa-wifi text-ocean-600 text-xl mb-1"></i>
+                                        <div class="text-[11px] font-bold text-ocean-800">NFC 感应盖章区</div>
+                                        <div class="text-[10px] text-stone-400">点击立即触发压屏盖章</div>
+                                    </div>
+                                    <!-- Imprinted Paper-Cut Stamp Result (Hidden initially) -->
+                                    <div id="nfcStampedResult" class="hidden absolute inset-2 flex items-center justify-center"></div>
+                                </div>
+
+                                <!-- 真实电子集章技术通道：Web NFC / GPS 电子围栏 / 摄像头扫码 -->
+                                <div class="mt-3 w-full space-y-2">
+                                    <div id="geofenceStatus" class="text-[11px] text-stone-500 text-center px-1">
+                                        <i class="fa-solid fa-location-crosshairs"></i> 定位电子围栏：等待定位…
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-1.5 w-full">
+                                        <button onclick="startRealNfc()" id="btnRealNfc" class="py-2 px-1 rounded-xl bg-ocean-600 text-white text-[11px] font-bold shadow-sm flex flex-col items-center gap-0.5 transition">
+                                            <i class="fa-solid fa-nfc-symbol text-base"></i>真NFC贴卡
+                                        </button>
+                                        <button onclick="simulateArrival()" class="py-2 px-1 rounded-xl bg-emerald-600 text-white text-[11px] font-bold shadow-sm flex flex-col items-center gap-0.5 transition">
+                                            <i class="fa-solid fa-location-dot text-base"></i>模拟到达
+                                        </button>
+                                        <button onclick="scanQrCode()" class="py-2 px-1 rounded-xl bg-amber-600 text-white text-[11px] font-bold shadow-sm flex flex-col items-center gap-0.5 transition">
+                                            <i class="fa-solid fa-qrcode text-base"></i>扫码打卡
+                                        </button>
+                                    </div>
+                                    <p class="text-[10px] text-stone-400 text-center leading-snug">真实电子集章：Web NFC 实体贴卡 / GPS 电子围栏 / 摄像头扫码，亦可点击上方印章模拟压屏。</p>
+                                </div>
+                            </div>
+
+                            <!-- CHANNEL 2: CULTURAL QUIZ / SECRET CODE -->
+                            <div id="channelAreaQuiz" class="hidden bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
+                                <div class="text-xs font-bold text-cinnabar-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-question"></i>
+                                    <span id="quizQuestionText">问题加载中...</span>
+                                </div>
+                                <div id="quizOptionsContainer" class="space-y-2 text-xs">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==================== VIEW 2: ADMIN & VILLAGE COMMITTEE DASHBOARD ==================== -->
+        <div id="adminSystemContainer" class="hidden w-full space-y-6 text-white">
+            <!-- Admin Top Summary Cards (Matching Page 37 & 39 of Proposal) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-ocean-800/90 border border-white/15 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between text-sky-200 text-xs">
+                        <span>今日扫码参与游客</span>
+                        <i class="fa-solid fa-users text-amber-400 text-base"></i>
+                    </div>
+                    <div class="text-2xl font-bold mt-1.5" id="adminMetricVisitors">186 <span class="text-xs font-normal text-emerald-400">↑ 24.5%</span></div>
+                    <div class="text-[11px] text-sky-200/70 mt-1">青年数字体验型占比 38.2%</div>
+                </div>
+
+                <div class="bg-ocean-800/90 border border-white/15 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between text-sky-200 text-xs">
+                        <span>电子印章累计触发次数</span>
+                        <i class="fa-solid fa-stamp text-cinnabar-500 text-base"></i>
+                    </div>
+                    <div class="text-2xl font-bold mt-1.5" id="adminMetricStamps">842 <span class="text-xs font-normal text-amber-300">次</span></div>
+                    <div class="text-[11px] text-sky-200/70 mt-1">全章通关率 64.5% · 平均停留 3.2h</div>
+                </div>
+
+                <div class="bg-ocean-800/90 border border-white/15 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between text-sky-200 text-xs">
+                        <span>文创与研学延伸转化</span>
+                        <i class="fa-solid fa-bag-shopping text-emerald-400 text-base"></i>
+                    </div>
+                    <div class="text-2xl font-bold mt-1.5" id="adminMetricConversion">¥ 18,420</div>
+                    <div class="text-[11px] text-sky-200/70 mt-1">二次消费客单价 ¥136.5（目标≥¥120）</div>
+                </div>
+
+                <div class="bg-ocean-800/90 border border-white/15 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between text-sky-200 text-xs">
+                        <span>NFC硬件与AI导览器状态</span>
+                        <i class="fa-solid fa-microchip text-sky-400 text-base"></i>
+                    </div>
+                    <div class="text-2xl font-bold mt-1.5 text-emerald-400">7 / 7 <span class="text-xs font-normal text-white">点位在线</span></div>
+                    <div class="text-[11px] text-sky-200/70 mt-1">AI导游租借柜在借 24/30 台</div>
+                </div>
+            </div>
+
+            <!-- Middle Row: Spot Heatmap & Offline Redemption Verification -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Spot Heatmap & Device Table -->
+                <div class="lg:col-span-2 bg-ocean-800/90 border border-white/15 rounded-2xl p-5 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-title font-bold text-base text-amber-200"><i class="fa-solid fa-fire-flame-curved mr-1.5"></i>各文化点位集章热度与NFC印章硬件监控</h3>
+                            <p class="text-xs text-sky-200/70">实时监测各点位到访打卡次数、路线中断率与户外三防NFC印章状态</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-white/15 text-sky-200">
+                                    <th class="py-2.5 px-2">设备编号</th>
+                                    <th class="py-2.5 px-2">点位与印章名称</th>
+                                    <th class="py-2.5 px-2">今日盖章数</th>
+                                    <th class="py-2.5 px-2">热度分布</th>
+                                    <th class="py-2.5 px-2">硬件状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminSpotTableBody" class="divide-y divide-white/10">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Column: Offline Reward Verification & Village Co-benefit -->
+                <div class="bg-ocean-800/90 border border-white/15 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="font-title font-bold text-base text-amber-200 mb-1"><i class="fa-solid fa-qrcode mr-1.5"></i>海厝工坊·线下兑换核销台</h3>
+                        <p class="text-xs text-sky-200/70 mb-4">工作人员输入游客出示的集章兑换码，完成剪纸扇、AR冰箱贴或盲盒优惠核销。</p>
+
+                        <div class="space-y-2.5">
+                            <input id="adminVerifyInput" type="text" value="HC-2026-8899" placeholder="输入游客兑换码（如 HC-2026-8899）" class="w-full bg-ocean-700 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <button onclick="adminVerifyCode()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition shadow">
+                                立即核销并扣减库存
+                            </button>
+                        </div>
+
+                        <div id="adminVerifyResult" class="mt-3 bg-white/5 border border-white/10 rounded-xl p-3 text-xs text-sky-100">
+                            等待输入核销码...（当前待核销文创券 <span id="adminPendingCoupons">3</span> 张）
+                        </div>
+
+                        <div id="adminVerifyLog" class="mt-3 space-y-1.5 max-h-44 overflow-y-auto">
+                            <!-- 实时核销流水记录（JS动态追加） -->
+                        </div>
+                    </div>
+
+                    <!-- Protection-Operation-Feedback Closed Loop Card -->
+                    <div class="bg-gradient-to-br from-emerald-900/60 to-ocean-700/60 border border-emerald-400/30 rounded-xl p-3.5 text-xs space-y-1.5">
+                        <div class="font-bold text-emerald-300 flex items-center justify-between">
+                            <span><i class="fa-solid fa-hand-holding-heart mr-1"></i>“保护—运营—反哺”共益基金池</span>
+                            <span class="bg-emerald-500/20 px-2 py-0.5 rounded text-[10px]">实时计提 15%</span>
+                        </div>
+                        <p class="text-sky-100/80 leading-relaxed">
+                            今日已向中我岛村海草房修缮与村民共益池计提反哺金 <strong class="text-amber-300">¥ 2,763.00</strong>，带动村民讲解、支前NPC与保洁岗位 18 人。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- 摄像头扫码打卡浮层（BarcodeDetector） -->
+    <div id="qrScannerOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950/95 flex flex-col items-center justify-center p-4">
+        <div class="text-white text-sm font-bold mb-3">📷 对准点位二维码 / NFC贴纸进行扫码打卡</div>
+        <div class="relative w-full max-w-[360px] aspect-square rounded-2xl overflow-hidden border-2 border-amber-400 bg-black">
+            <video id="qrScannerVideo" class="w-full h-full object-cover" playsinline autoplay muted></video>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-48 h-48 border-2 border-amber-300 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
+            </div>
+        </div>
+        <p id="qrScannerHint" class="text-sky-200 text-xs mt-3 text-center leading-relaxed">正在识别中…（内容需包含点位编号，如 NFC-ZWD-02）</p>
+        <button onclick="closeQrScanner()" class="mt-4 px-6 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold border border-white/20 transition">
+            取消扫码
+        </button>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ==================== 1. CORE DATA (Strictly aligned with Proposal PDF) ====================
+        const SPOTS_DATA = [
+            {
+                id: 1,
+                code: 'NFC-ZWD-01',
+                stampName: '启程章·海岛初见',
+                spotName: '① 游客中心与电子集章导览',
+                zone: '海厝工坊非遗与数智文创区',
+                mapX: 46,
+                mapY: 28,
+                routes: ['all', 'youth', 'red'],
+                isHidden: false,
+                baseVisits: 186,
+                story: '欢迎来到威海荣成市俚岛镇中我岛村！本村完好保留了明代以来的村史肌理，现存海草房97座、388间，先后获评山东省传统村落、山东省红色文化特色村。在此可扫码开启电子集章体验与自助导览。',
+                quiz: {
+                    question: '中我岛村目前完好保留了多少座明代以来的传统海草房？',
+                    options: ['A. 97座（共388间）', 'B. 50座（共120间）', 'C. 150座（共600间）'],
+                    correctIndex: 0
+                },
+                svgIcon: 'gate'
+            },
+            {
+                id: 2,
+                code: 'NFC-ZWD-02',
+                stampName: '匠心章·剪纸映红',
+                spotName: '② 海厝工坊DIY体验馆',
+                zone: '海厝工坊非遗与数智文创区',
+                mapX: 46.5,
+                mapY: 43,
+                routes: ['all', 'youth', 'red'],
+                isHidden: false,
+                baseVisits: 164,
+                story: '“海厝工坊”以海草房营造技艺与威海非遗传承人张延茹老师的“海派剪纸”为核心，馆内设有按比例缩小的海草房内部梁架构造模型，提供海草房剪纸扇DIY、微缩苫草体验及“草小厝”盲盒、AR冰箱贴展销。',
+                quiz: {
+                    question: '本项目“海草房剪纸扇”特邀哪位威海市海派剪纸非遗传承人联合创作？',
+                    options: ['A. 张延茹老师', 'B. 王德昇同志', 'C. 李守敬工匠'],
+                    correctIndex: 0
+                },
+                svgIcon: 'fan'
+            },
+            {
+                id: 3,
+                code: 'NFC-ZWD-03',
+                stampName: '营造章·海草成厝',
+                spotName: '③ 海草房活态保护·精品民宿群',
+                zone: '海草房活态保护区',
+                mapX: 25,
+                mapY: 46,
+                routes: ['all', 'youth'],
+                isHidden: false,
+                baseVisits: 149,
+                story: '海草房以花岗岩石块砌墙、海底野生大叶藻（海草）晒干苫顶，历经70余道工序建成，具有“冬暖夏凉、百年不腐”的生态智慧。本民宿群严格遵循《威海市传统村落保护条例》“最小干预、修旧如故”原则活化改造。',
+                quiz: {
+                    question: '海草房修缮与活化严格遵循《威海市传统村落保护条例》的哪项核心原则？',
+                    options: ['A. 大拆大建、现代翻新', 'B. 最小干预、修旧如故', 'C. 全部推倒、异地重建'],
+                    correctIndex: 1
+                },
+                svgIcon: 'house'
+            },
+            {
+                id: 4,
+                code: 'NFC-ZWD-04',
+                stampName: '红星章·向海而行',
+                spotName: '④ 地下交通站旧址（王德昇故居）',
+                zone: '红色记忆与沉浸式抗战体验区',
+                mapX: 46.5,
+                mapY: 57,
+                routes: ['all', 'youth', 'red'],
+                isHidden: false,
+                baseVisits: 158,
+                story: '抗日战争时期，王德昇故居作为俚岛地下交通站，利用四进式海草房“院内有屋、屋后连院、前后贯通”的特殊构造掩护革命同志。其第四进西墙的秘密通道与阁屋藏身点至今完好尚存，已列入威海市第一批革命文物名录。',
+                quiz: {
+                    question: '王德昇故居地下交通站利用了什么样的海草房特殊空间构造来掩护情报传递？',
+                    options: ['A. 院内有屋、屋后连院、前后贯通的四进院落', 'B. 独立三层洋楼结构', 'C. 水下暗道结构'],
+                    correctIndex: 0
+                },
+                svgIcon: 'star'
+            },
+            {
+                id: 5,
+                code: 'NFC-ZWD-05',
+                stampName: '烽火章·支前接力',
+                spotName: '⑤ 东海转运站支前街巷',
+                zone: '红色记忆与沉浸式抗战体验区',
+                mapX: 49,
+                mapY: 69,
+                routes: ['all', 'red'],
+                isHidden: false,
+                baseVisits: 132,
+                story: '解放战争时期，胶东东海转运站在此以“小舢板夜间驳运、村民家家做临时仓库、小推车接力转运”的方式，将数万吨军火物资送往前线。在此可参与《支前筹粮·夜航接力》NPC对暗语互动体验！',
+                quiz: {
+                    question: '在《支前筹粮·夜航接力》体验中，村民与转运站采用什么方式将物资秘密送往前线？',
+                    options: ['A. 火车专线直达', 'B. 家家做临时仓库、小推车与小舢板夜间驳运接力', 'C. 现代货轮白天运输'],
+                    correctIndex: 1
+                },
+                svgIcon: 'cart'
+            },
+            {
+                id: 6,
+                code: 'NFC-ZWD-06',
+                stampName: '守望章·山海荣成',
+                spotName: '⑦ 滨海夜航与海草床研学区',
+                zone: '滨海生态修复与夜航研学区',
+                mapX: 86,
+                mapY: 82,
+                routes: ['all', 'youth', 'red'],
+                isHidden: false,
+                baseVisits: 128,
+                story: '这里是“夜航接力”小舢板装船仪式终点，也是近岸“海草床生态协同修复”数字科普基地。保护近海大叶藻海草床，既能固碳净海，又能为中我岛村传统海草房“苫房”技艺提供永续天然原料。',
+                quiz: {
+                    question: '威海推进“海草床生态协同修复”对海草房保护有什么重要意义？',
+                    options: ['A. 保障传统“苫房”所需的天然海草原料永续供应與海洋固碳', 'B. 仅供观赏拍照', 'C. 用于制作塑料建材'],
+                    correctIndex: 0
+                },
+                svgIcon: 'lighthouse'
+            },
+            {
+                id: 7,
+                code: 'NFC-ZWD-07',
+                stampName: '隐藏章·破晓总攻',
+                spotName: '⑥ 前线总攻体验广场（隐藏彩蛋）',
+                zone: '红色记忆与沉浸式抗战体验区',
+                mapX: 60,
+                mapY: 67,
+                routes: ['all', 'red'],
+                isHidden: true,
+                baseVisits: 75,
+                story: '【隐藏限定金章】支前物资抵达前线投送点后，游客化身为侦察组、运输组与突击组，在“团长”NPC指挥下吹响冲锋号，体验“后方隐秘运输线换来前线总攻胜利”的家国情怀！',
+                quiz: {
+                    question: '【隐藏暗语核验】“胜利不仅发生在战场上，更发生在一条小舢板夜间划出的航线上。”这句话诠释了什么精神？',
+                    options: ['A. 胶东人民万众一心的支前奉献精神', 'B. 单打独斗精神', 'C. 走马观花精神'],
+                    correctIndex: 0
+                },
+                svgIcon: 'hidden_flag'
+            }
+        ];
+
+        const REWARDS_DATA = [
+            {
+                id: 'r1',
+                reqCount: 2,
+                title: '“海草房初识者”数字纪念徽章',
+                desc: '集齐任意 2 枚电子印章即可点亮，同步解锁“草小厝”高清手机壁纸。',
+                code: 'HC-BADGE-02',
+                type: 'digital'
+            },
+            {
+                id: 'r2',
+                reqCount: 4,
+                title: '“海厝寻踪”AR冰箱贴/剪纸扇 8折券',
+                desc: '集齐 4 枚电子印章，可凭券至②海厝工坊优惠换购张延茹老师联名剪纸团扇或AR实景冰箱贴。',
+                code: 'HC-2026-8899',
+                type: 'coupon'
+            },
+            {
+                id: 'r3',
+                reqCount: 6,
+                title: '《海厝寻迹》通关文牒证书 + 盲盒礼遇',
+                desc: '集齐全部 6 枚核心印章，生成专属编号电子证书，线下免费领取海草房剪纸明信片1张及“草小厝”盲盒立减券！',
+                code: 'HC-2026-9999',
+                type: 'grand'
+            }
+        ];
+
+        // 各点位地理坐标（GPS 电子围栏用，中我岛村俚岛镇近似坐标）
+        const SPOT_GEO = {
+            1: [36.88710, 122.51650],
+            2: [36.88580, 122.51820],
+            3: [36.88340, 122.51480],
+            4: [36.88620, 122.51900],
+            5: [36.88480, 122.52020],
+            6: [36.88100, 122.52350],
+            7: [36.88550, 122.52080]
+        };
+        SPOTS_DATA.forEach(s => { s.lat = SPOT_GEO[s.id][0]; s.lng = SPOT_GEO[s.id][1]; });
+
+        // State（含 localStorage 进度持久化）
+        function loadStoredSet(key, defArr) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw) return new Set(JSON.parse(raw));
+            } catch (e) { /* 隐私模式下忽略 */ }
+            return new Set(defArr);
+        }
+        function saveState() {
+            try {
+                localStorage.setItem('hcStamps', JSON.stringify([...collectedStamps]));
+                localStorage.setItem('hcRewards', JSON.stringify([...redeemedRewards]));
+            } catch (e) { /* 忽略存储异常 */ }
+        }
+
+        let collectedStamps = loadStoredSet('hcStamps', [1]); // 默认点亮第1枚，便于立即展示
+        let currentSelectedSpotId = 2;
+        let currentModalSpotId = 2;
+        let currentRoute = 'all';
+        let soundEnabled = true;
+        let redeemedRewards = loadStoredSet('hcRewards', []);
+        let adminPendingCoupons = 3;
+        let warRouteState = { front: true, support: true };
+
+        // ==================== 2. WEB AUDIO API SOUND SYNTHESIS ====================
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                if (type === 'stamp') {
+                    // Low mechanical thud + bright chime
+                    const osc1 = audioCtx.createOscillator();
+                    const gain1 = audioCtx.createGain();
+                    osc1.type = 'triangle';
+                    osc1.frequency.setValueAtTime(140, now);
+                    osc1.frequency.exponentialRampToValueAtTime(45, now + 0.18);
+                    gain1.gain.setValueAtTime(0.6, now);
+                    gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    osc1.start(now);
+                    osc1.stop(now + 0.2);
+
+                    // Chime
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + 0.1 + idx * 0.07);
+                        gain.gain.setValueAtTime(0.2, now + 0.1 + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55 + idx * 0.07);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + 0.1 + idx * 0.07);
+                        osc.stop(now + 0.6 + idx * 0.07);
+                    });
+                } else if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                }
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btnSoundToggle');
+            btn.innerHTML = soundEnabled
+                ? '<i class="fa-solid fa-volume-high text-xs"></i>'
+                : '<i class="fa-solid fa-volume-xmark text-xs text-stone-400"></i>';
+            showToast(soundEnabled ? '已开启海浪与盖章音效' : '已静音');
+        }
+
+        // ==================== 3. PAPER-CUT SVG STAMP GENERATOR ====================
+        function getPaperCutStampSVG(spot, isCollected = true) {
+            const mainColor = spot.isHidden ? '#d97706' : '#c8232c';
+            const strokeColor = isCollected ? mainColor : '#94a3b8';
+            const fillBg = isCollected ? (spot.isHidden ? '#fffbeb' : '#fef2f2') : '#f8fafc';
+
+            let centerArt = '';
+            switch (spot.svgIcon) {
+                case 'gate':
+                    centerArt = `
+                        <path d="M26 52 L50 32 L74 52" fill="none" stroke="${strokeColor}" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="33" y="48" width="6" height="22" fill="${strokeColor}"/>
+                        <rect x="61" y="48" width="6" height="22" fill="${strokeColor}"/>
+                        <line x1="28" y1="54" x2="72" y2="54" stroke="${strokeColor}" stroke-width="2.5"/>
+                        <circle cx="38" cy="59" r="3" fill="${strokeColor}"/>
+                        <circle cx="62" cy="59" r="3" fill="${strokeColor}"/>
+                    `;
+                    break;
+                case 'fan':
+                    centerArt = `
+                        <path d="M25 56 A28 28 0 0 1 75 56 L50 70 Z" fill="none" stroke="${strokeColor}" stroke-width="3"/>
+                        <line x1="50" y1="70" x2="50" y2="32" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <line x1="50" y1="70" x2="34" y2="38" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <line x1="50" y1="70" x2="66" y2="38" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <circle cx="50" cy="48" r="5" fill="${strokeColor}"/>
+                    `;
+                    break;
+                case 'house':
+                    centerArt = `
+                        <path d="M24 54 L50 30 L76 54 Z" fill="${strokeColor}"/>
+                        <rect x="32" y="53" width="36" height="17" fill="none" stroke="${strokeColor}" stroke-width="2.5"/>
+                        <rect x="46" y="58" width="8" height="12" fill="${strokeColor}"/>
+                    `;
+                    break;
+                case 'star':
+                    centerArt = `
+                        <polygon points="50,27 56,41 71,41 59,50 63,65 50,56 37,65 41,50 29,41 44,41" fill="${strokeColor}"/>
+                    `;
+                    break;
+                case 'cart':
+                    centerArt = `
+                        <circle cx="44" cy="60" r="8" fill="none" stroke="${strokeColor}" stroke-width="3"/>
+                        <circle cx="44" cy="60" r="2.5" fill="${strokeColor}"/>
+                        <path d="M26 48 L58 48 L66 38 L75 38" fill="none" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="32" y="38" width="22" height="10" fill="${strokeColor}"/>
+                    `;
+                    break;
+                case 'lighthouse':
+                    centerArt = `
+                        <polygon points="45,34 55,34 58,64 42,64" fill="${strokeColor}"/>
+                        <circle cx="50" cy="30" r="4" fill="${strokeColor}"/>
+                        <path d="M32 28 L42 31 M68 28 L58 31" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M26 68 Q38 63 50 68 T74 68" fill="none" stroke="${strokeColor}" stroke-width="2.5"/>
+                    `;
+                    break;
+                default:
+                    centerArt = `
+                        <path d="M35 30 L35 68" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M35 32 Q52 28 68 38 Q52 48 35 46 Z" fill="${strokeColor}"/>
+                        <circle cx="58" cy="58" r="5" fill="${strokeColor}"/>
+                    `;
+            }
+
+            return `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="45" fill="${fillBg}" stroke="${strokeColor}" stroke-width="3"/>
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="${strokeColor}" stroke-width="1.5" stroke-dasharray="4 2.5"/>
+                    ${centerArt}
+                    <path d="M22 73 Q50 82 78 73" fill="none" stroke="${strokeColor}" stroke-width="1.5"/>
+                    <text x="50" y="23" font-size="8.5" font-weight="bold" fill="${strokeColor}" text-anchor="middle" letter-spacing="0.5">${spot.stampName.split('·')[0]}</text>
+                    <text x="50" y="84" font-size="8" font-weight="bold" fill="${strokeColor}" text-anchor="middle">${spot.stampName.split('·')[1] || ''}</text>
+                </svg>
+            `;
+        }
+
+        // ==================== 4. UI RENDERING FUNCTIONS ====================
+        function updateHeaderProgress() {
+            const coreCollected = SPOTS_DATA.filter(s => !s.isHidden && collectedStamps.has(s.id)).length;
+            const hasHidden = collectedStamps.has(7);
+
+            document.getElementById('headerStampCount').textContent = coreCollected;
+            document.getElementById('passportCountText').textContent = `${coreCollected} / 6`;
+
+            const hiddenBadge = document.getElementById('headerHiddenBadge');
+            if (hasHidden) {
+                hiddenBadge.classList.remove('hidden');
+            } else {
+                hiddenBadge.classList.add('hidden');
+            }
+
+            const pct = Math.min(100, Math.round((coreCollected / 6) * 100));
+            document.getElementById('headerProgressBar').style.width = `${pct}%`;
+
+            // Update Admin metrics dynamically
+            document.getElementById('adminMetricStamps').innerHTML = `${840 + collectedStamps.size} <span class="text-xs font-normal text-amber-300">次</span>`;
+        }
+
+        function renderMapPins() {
+            const container = document.getElementById('mapPinsContainer');
+            container.innerHTML = '';
+
+            SPOTS_DATA.forEach(spot => {
+                const isCollected = collectedStamps.has(spot.id);
+                const isSelected = currentSelectedSpotId === spot.id;
+                const inRoute = spot.routes.includes(currentRoute);
+
+                const pin = document.createElement('button');
+                pin.style.left = `${spot.mapX}%`;
+                pin.style.top = `${spot.mapY}%`;
+                pin.className = `absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-300 flex flex-col items-center group ${inRoute ? 'opacity-100 scale-100 z-20' : 'opacity-35 scale-90 z-10'} ${isSelected ? 'map-pin-active z-30' : ''}`;
+                pin.onclick = () => {
+                    playSoundEffect('click');
+                    currentSelectedSpotId = spot.id;
+                    renderMapPins();
+                    renderSelectedSpotCard();
+                };
+
+                let badgeColor = 'bg-cinnabar-600 border-white text-white';
+                if (isCollected) {
+                    badgeColor = 'bg-emerald-600 border-emerald-100 text-white';
+                } else if (spot.isHidden) {
+                    badgeColor = 'bg-amber-500 border-amber-100 text-slate-950';
+                }
+
+                pin.innerHTML = `
+                    <div class="px-1.5 py-0.5 rounded-md bg-slate-900/85 text-white text-[9px] font-bold whitespace-nowrap mb-0.5 shadow ${isSelected ? 'ring-2 ring-amber-400' : ''}">
+                        ${spot.stampName.split('·')[1]}
+                    </div>
+                    <div class="w-7 h-7 rounded-full ${badgeColor} border-2 shadow-lg flex items-center justify-center font-bold text-xs relative">
+                        ${isCollected ? '<i class="fa-solid fa-check text-[11px]"></i>' : (spot.isHidden ? '★' : spot.id)}
+                    </div>
+                `;
+                container.appendChild(pin);
+            });
+        }
+
+        function renderSelectedSpotCard() {
+            const spot = SPOTS_DATA.find(s => s.id === currentSelectedSpotId) || SPOTS_DATA[0];
+            const isCollected = collectedStamps.has(spot.id);
+            const container = document.getElementById('selectedSpotCard');
+
+            container.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-16 h-16 shrink-0 rounded-2xl bg-stone-50 border border-stone-200 p-1 flex items-center justify-center">
+                        ${getPaperCutStampSVG(spot, isCollected)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${spot.isHidden ? 'bg-amber-100 text-amber-800' : 'bg-ocean-50 text-ocean-700'}">${spot.zone}</span>
+                            <span class="text-[11px] font-bold ${isCollected ? 'text-emerald-600' : 'text-cinnabar-600'}">
+                                ${isCollected ? '<i class="fa-solid fa-circle-check mr-1"></i>已盖章点亮' : '<i class="fa-solid fa-compass mr-1"></i>待探索盖章'}
+                            </span>
+                        </div>
+                        <h3 class="font-title font-bold text-sm text-slate-900 mt-1 truncate">${spot.spotName} · 【${spot.stampName}】</h3>
+                        <p class="text-xs text-stone-600 mt-1 line-clamp-2 leading-relaxed">${spot.story}</p>
+                        <div class="mt-2.5 flex items-center gap-2">
+                            <button onclick="openStampModal(${spot.id})" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs text-white shadow transition flex items-center justify-center gap-1.5 ${isCollected ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-cinnabar-600 hover:bg-cinnabar-500'}">
+                                <i class="fa-solid fa-stamp"></i>
+                                <span>${isCollected ? '重温印章与红色故事' : '立即触发 NFC 盖章'}</span>
+                            </button>
+                            <button onclick="speakSpotText('${spot.id}')" title="语音讲解" class="px-3 py-2 rounded-xl bg-ocean-50 hover:bg-ocean-100 text-ocean-700 text-xs font-bold border border-ocean-200 transition">
+                                <i class="fa-solid fa-volume-high"></i> 听讲解
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSpotQuickList() {
+            const listEl = document.getElementById('spotQuickList');
+            listEl.innerHTML = '';
+
+            SPOTS_DATA.forEach(spot => {
+                const isCollected = collectedStamps.has(spot.id);
+                const row = document.createElement('div');
+                row.className = `p-2.5 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${currentSelectedSpotId === spot.id ? 'bg-amber-50/70 border-amber-300' : 'bg-stone-50/70 border-stone-200/80 hover:bg-stone-100'}`;
+                row.onclick = () => {
+                    currentSelectedSpotId = spot.id;
+                    renderMapPins();
+                    renderSelectedSpotCard();
+                    renderSpotQuickList();
+                };
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs ${isCollected ? 'bg-emerald-600 text-white' : (spot.isHidden ? 'bg-amber-500 text-slate-950' : 'bg-white border border-stone-300 text-slate-700')}">
+                            ${isCollected ? '<i class="fa-solid fa-check"></i>' : (spot.isHidden ? '★' : spot.id)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-xs text-slate-800 truncate">${spot.stampName}</div>
+                            <div class="text-[11px] text-stone-500 truncate">${spot.spotName}</div>
+                        </div>
+                    </div>
+                    <button onclick="event.stopPropagation(); openStampModal(${spot.id})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${isCollected ? 'bg-emerald-100 text-emerald-800' : 'bg-cinnabar-600 text-white shadow-sm'}">
+                        ${isCollected ? '已点亮' : '去盖章'}
+                    </button>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function renderPassportGrid() {
+            const grid = document.getElementById('passportGrid');
+            grid.innerHTML = '';
+
+            SPOTS_DATA.filter(s => !s.isHidden).forEach(spot => {
+                const isCollected = collectedStamps.has(spot.id);
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-3 border flex flex-col items-center text-center cursor-pointer transition ${isCollected ? 'bg-red-50/40 border-cinnabar-500/40 shadow-sm' : 'bg-stone-50 border-stone-200 opacity-75 hover:opacity-100'}`;
+                card.onclick = () => openStampModal(spot.id);
+
+                card.innerHTML = `
+                    <div class="w-24 h-24 mb-1.5 ${isCollected ? 'animate-stamp' : 'grayscale opacity-50'}">
+                        ${getPaperCutStampSVG(spot, isCollected)}
+                    </div>
+                    <div class="font-title font-bold text-xs text-slate-800">${spot.stampName}</div>
+                    <div class="text-[10px] text-stone-500 mt-0.5 line-clamp-1">${spot.spotName}</div>
+                    <div class="mt-2">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isCollected ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-200 text-stone-600'}">
+                            ${isCollected ? '✓ 已盖章认证' : '点击前往盖章'}
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Render 7th Hidden Stamp
+            const hiddenSpot = SPOTS_DATA.find(s => s.isHidden);
+            const isHiddenCollected = collectedStamps.has(hiddenSpot.id);
+            const hiddenSlot = document.getElementById('hiddenStampSlot');
+            hiddenSlot.innerHTML = `
+                <div onclick="openStampModal(${hiddenSpot.id})" class="p-3 rounded-2xl border ${isHiddenCollected ? 'bg-amber-50 border-amber-400' : 'bg-stone-50 border-stone-200'} flex items-center gap-3 cursor-pointer">
+                    <div class="w-16 h-16 shrink-0 ${isHiddenCollected ? 'animate-stamp' : 'grayscale opacity-45'}">
+                        ${getPaperCutStampSVG(hiddenSpot, isHiddenCollected)}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded font-bold">限定隐藏章</span>
+                            <span class="font-title font-bold text-sm text-slate-900">${hiddenSpot.stampName}</span>
+                        </div>
+                        <p class="text-[11px] text-stone-600 mt-1">${isHiddenCollected ? '已成功解锁《攻城冲锋·前线总攻》限定金章！' : '前往⑥前线总攻体验广场或完成支前暗语问答即可点亮！'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRewardsTab() {
+            const coreCollected = SPOTS_DATA.filter(s => !s.isHidden && collectedStamps.has(s.id)).length;
+            const container = document.getElementById('rewardsListContainer');
+            container.innerHTML = '';
+
+            REWARDS_DATA.forEach(reward => {
+                const unlocked = coreCollected >= reward.reqCount;
+                const isRedeemed = redeemedRewards.has(reward.id);
+
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-2xl border transition flex items-center justify-between gap-3 ${unlocked ? 'bg-amber-50/60 border-amber-300' : 'bg-stone-50 border-stone-200 opacity-75'}`;
+                item.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] px-2 py-0.5 rounded font-bold ${unlocked ? 'bg-cinnabar-600 text-white' : 'bg-stone-200 text-stone-600'}">集齐 ${reward.reqCount} 枚</span>
+                            <h4 class="font-bold text-xs text-slate-900">${reward.title}</h4>
+                        </div>
+                        <p class="text-[11px] text-stone-600 leading-relaxed">${reward.desc}</p>
+                        ${unlocked ? `<div class="text-[11px] font-mono font-bold text-ocean-700 bg-white px-2 py-0.5 rounded border border-stone-200 inline-block">核销码：${reward.code}</div>` : ''}
+                    </div>
+                    <button onclick="claimReward('${reward.id}', '${reward.code}', ${unlocked})" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${!unlocked ? 'bg-stone-200 text-stone-500 cursor-not-allowed' : (isRedeemed ? 'bg-emerald-100 text-emerald-700' : 'bg-cinnabar-600 hover:bg-cinnabar-500 text-white shadow')}">
+                        ${!unlocked ? `差 ${reward.reqCount - coreCollected} 枚` : (isRedeemed ? '已领取' : '立即兑换')}
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminSpotTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            SPOTS_DATA.forEach(spot => {
+                const count = spot.baseVisits + (collectedStamps.has(spot.id) ? 1 : 0);
+                const pct = Math.min(100, Math.round((count / 200) * 100));
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2.5 px-2 font-mono text-amber-300">${spot.code}</td>
+                    <td class="py-2.5 px-2 font-medium text-white">${spot.spotName}<div class="text-[10px] text-sky-300">${spot.stampName}</div></td>
+                    <td class="py-2.5 px-2 font-bold text-white">${count} 人次</td>
+                    <td class="py-2.5 px-2 w-32">
+                        <div class="w-full bg-slate-950/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-amber-400 to-cinnabar-500 h-full rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            ● NFC芯片正常
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==================== 5. INTERACTIVE STAMPING & MODAL LOGIC ====================
+        function openStampModal(spotId) {
+            playSoundEffect('click');
+            currentModalSpotId = spotId;
+            const spot = SPOTS_DATA.find(s => s.id === spotId);
+            if (!spot) return;
+
+            document.getElementById('modalSpotTag').textContent = `${spot.zone} · 编号 ${spot.code}`;
+            document.getElementById('modalSpotTitle').textContent = `${spot.stampName}（${spot.spotName}）`;
+            document.getElementById('modalSpotDesc').textContent = spot.story;
+
+            // Reset NFC visual state
+            const isCollected = collectedStamps.has(spotId);
+            const previewEl = document.getElementById('nfcTargetPreview');
+            const resultEl = document.getElementById('nfcStampedResult');
+
+            if (isCollected) {
+                previewEl.classList.add('hidden');
+                resultEl.classList.remove('hidden');
+                resultEl.innerHTML = `<div class="w-full h-full animate-stamp">${getPaperCutStampSVG(spot, true)}</div>`;
+            } else {
+                previewEl.classList.remove('hidden');
+                resultEl.classList.add('hidden');
+                resultEl.innerHTML = '';
+            }
+
+            // Populate Quiz
+            document.getElementById('quizQuestionText').textContent = spot.quiz.question;
+            const quizContainer = document.getElementById('quizOptionsContainer');
+            quizContainer.innerHTML = '';
+            spot.quiz.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-2.5 rounded-xl border border-stone-200 hover:border-cinnabar-500 hover:bg-red-50/40 font-medium transition flex items-center justify-between';
+                btn.innerHTML = `<span>${opt}</span><i class="fa-solid fa-chevron-right text-stone-300"></i>`;
+                btn.onclick = () => submitSpotQuiz(spotId, idx);
+                quizContainer.appendChild(btn);
+            });
+
+            switchStampChannel('nfc');
+            updateGeofenceUI(spotId);
+            document.getElementById('stampModal').classList.remove('hidden');
+        }
+
+        function closeStampModal() {
+            document.getElementById('stampModal').classList.add('hidden');
+        }
+
+        function switchStampChannel(channel) {
+            const btnNfc = document.getElementById('channelBtnNfc');
+            const btnQuiz = document.getElementById('channelBtnQuiz');
+            const areaNfc = document.getElementById('channelAreaNfc');
+            const areaQuiz = document.getElementById('channelAreaQuiz');
+
+            if (channel === 'nfc') {
+                btnNfc.className = 'py-1.5 rounded-lg bg-white text-cinnabar-600 shadow-sm transition';
+                btnQuiz.className = 'py-1.5 rounded-lg text-stone-600 hover:text-slate-900 transition';
+                areaNfc.classList.remove('hidden');
+                areaQuiz.classList.add('hidden');
+            } else {
+                btnQuiz.className = 'py-1.5 rounded-lg bg-white text-cinnabar-600 shadow-sm transition';
+                btnNfc.className = 'py-1.5 rounded-lg text-stone-600 hover:text-slate-900 transition';
+                areaQuiz.classList.remove('hidden');
+                areaNfc.classList.add('hidden');
+            }
+        }
+
+        function triggerNfcStampPress() {
+            const handle = document.getElementById('nfcStampHandle');
+            handle.classList.add('pressing');
+
+            // NFC 压屏震动反馈（兼容不支持 vibrate 的浏览器）
+            if (navigator.vibrate) {
+                try { navigator.vibrate(80); } catch (e) { /* 忽略 */ }
+            }
+            spawnGoldenParticles();
+
+            setTimeout(() => {
+                handle.classList.remove('pressing');
+                completeStampCollection(currentModalSpotId, 'NFC电子印章压屏感应成功！');
+            }, 260);
+        }
+
+        // 金色粒子散开动效
+        function spawnGoldenParticles() {
+            const zone = document.getElementById('channelAreaNfc');
+            if (!zone) return;
+            const count = 24;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'gold-particle';
+                const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+                const dist = 46 + Math.random() * 92;
+                p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+                p.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+                zone.appendChild(p);
+                setTimeout(() => p.remove(), 760);
+            }
+        }
+
+        // ==================== 真实电子集章技术层 ====================
+        let userCoords = null;   // {lat, lng, accuracy}
+        let qrStream = null;     // 扫码摄像头流
+        let qrRafId = null;      // 扫码检测动画帧
+
+        // —— 两点球面距离（米）——
+        function haversineM(a, b) {
+            const R = 6371000;
+            const toRad = v => v * Math.PI / 180;
+            const dLat = toRad(b.lat - a.lat);
+            const dLng = toRad(b.lng - a.lng);
+            const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(s));
+        }
+
+        // —— GPS 电子围栏 ——
+        function startLocationWatch() {
+            if (!('geolocation' in navigator)) return;
+            navigator.geolocation.watchPosition(
+                pos => {
+                    userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
+                    if (currentModalSpotId) updateGeofenceUI(currentModalSpotId);
+                },
+                () => { /* 定位失败静默处理 */ },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 3000 }
+            );
+        }
+
+        function updateGeofenceUI(spotId) {
+            const el = document.getElementById('geofenceStatus');
+            if (!el) return;
+            const spot = SPOTS_DATA.find(s => s.id === spotId);
+            if (!spot) return;
+            if (!userCoords) {
+                el.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> 定位电子围栏：等待定位…（可点“模拟到达”演示）';
+                return;
+            }
+            const d = haversineM(userCoords, { lat: spot.lat, lng: spot.lng });
+            if (d <= 80) {
+                el.innerHTML = '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> 已进入点位 80 米电子围栏，可盖章！</span>';
+            } else {
+                el.innerHTML = `<span class="text-cinnabar-600 font-bold"><i class="fa-solid fa-location-dot"></i> 距点位约 ${Math.round(d)} 米</span> <span class="text-stone-400">（可点“模拟到达”演示）</span>`;
+            }
+        }
+
+        function simulateArrival() {
+            const spot = SPOTS_DATA.find(s => s.id === currentModalSpotId);
+            if (!spot) return;
+            userCoords = { lat: spot.lat, lng: spot.lng, accuracy: 5 };
+            updateGeofenceUI(spot.id);
+            showToast('📍 已模拟进入点位电子围栏（80米内）！');
+        }
+
+        // —— Web NFC 实体贴卡 ——
+        function decodeNdefText(record) {
+            try {
+                if (record && record.recordType === 'text') {
+                    return new TextDecoder(record.encoding || 'utf-8').decode(record.data);
+                }
+            } catch (e) { /* 忽略 */ }
+            return '';
+        }
+
+        async function startRealNfc() {
+            if (!('NDEFReader' in window)) {
+                showToast('当前浏览器不支持 Web NFC，请使用安卓 Chrome 或改用扫码/模拟压屏', 'warn');
+                return;
+            }
+            const spot = SPOTS_DATA.find(s => s.id === currentModalSpotId);
+            try {
+                const ndef = new NDEFReader();
+                await ndef.scan();
+                showToast('📡 已开启NFC扫描，请将实体印章贴卡靠近手机背部…');
+                let settled = false;
+                ndef.addEventListener('reading', ({ serialNumber, message }) => {
+                    if (settled) return;
+                    settled = true;
+                    const text = (message && message.records ? message.records.map(decodeNdefText).join('') : '') + (serialNumber || '');
+                    // 校验：内容包含本点位编号，或包含项目标识 HC，或为任意NFC卡（实体印章）
+                    const matched = !text || text.includes(spot.code) || text.toUpperCase().includes('HC') || text.toUpperCase().includes('NFC');
+                    if (matched) {
+                        spawnGoldenParticles();
+                        completeStampCollection(spot.id, `NFC实体印章识别成功！（序列号 ${serialNumber ? serialNumber.slice(0, 8) : '—'}）`);
+                    } else {
+                        showToast('该NFC卡与本点位不匹配，请使用对应点位实体印章', 'warn');
+                        settled = false;
+                    }
+                });
+            } catch (e) {
+                showToast('NFC 启动失败，请检查权限后重试，或改用扫码/模拟压屏', 'warn');
+            }
+        }
+
+        // —— 摄像头扫码（BarcodeDetector）——
+        function scanQrCode() {
+            if (!('BarcodeDetector' in window)) {
+                showToast('当前浏览器不支持扫码，请用 Chrome 或改用NFC/模拟压屏', 'warn');
+                return;
+            }
+            const overlay = document.getElementById('qrScannerOverlay');
+            const video = document.getElementById('qrScannerVideo');
+            overlay.classList.remove('hidden');
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    qrStream = stream;
+                    video.srcObject = stream;
+                    video.play().catch(() => {});
+                    const detector = new BarcodeDetector();
+                    const spot = SPOTS_DATA.find(s => s.id === currentModalSpotId);
+                    const tick = async () => {
+                        if (!qrStream) return;
+                        try {
+                            const codes = await detector.detect(video);
+                            for (const c of codes) {
+                                const val = (c.rawValue || '').trim();
+                                if (val.includes(spot.code) || val.toUpperCase().includes('HC') || val.toUpperCase().includes('NFC-ZWD')) {
+                                    closeQrScanner();
+                                    spawnGoldenParticles();
+                                    completeStampCollection(spot.id, `二维码扫码识别成功！（${val.slice(0, 16)}…）`);
+                                    return;
+                                }
+                            }
+                        } catch (e) { /* 继续检测 */ }
+                        qrRafId = requestAnimationFrame(tick);
+                    };
+                    tick();
+                })
+                .catch(() => {
+                    overlay.classList.add('hidden');
+                    showToast('无法调用摄像头，请授权后重试，或改用NFC/模拟压屏', 'warn');
+                });
+        }
+
+        function closeQrScanner() {
+            if (qrStream) {
+                qrStream.getTracks().forEach(t => t.stop());
+                qrStream = null;
+            }
+            if (qrRafId) { cancelAnimationFrame(qrRafId); qrRafId = null; }
+            const overlay = document.getElementById('qrScannerOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            const video = document.getElementById('qrScannerVideo');
+            if (video) video.srcObject = null;
+        }
+
+        function submitSpotQuiz(spotId, optionIndex) {
+            const spot = SPOTS_DATA.find(s => s.id === spotId);
+            if (optionIndex === spot.quiz.correctIndex) {
+                switchStampChannel('nfc');
+                completeStampCollection(spotId, '回答正确！红色文化核验通过，成功点亮电子章！');
+            } else {
+                playSoundEffect('click');
+                showToast('答案不对哦，再仔细看看上方文化讲解吧！', 'warn');
+            }
+        }
+
+        function completeStampCollection(spotId, msg) {
+            playSoundEffect('stamp');
+            collectedStamps.add(spotId);
+            const spot = SPOTS_DATA.find(s => s.id === spotId);
+
+            // Show stamp animation inside modal
+            const previewEl = document.getElementById('nfcTargetPreview');
+            const resultEl = document.getElementById('nfcStampedResult');
+            previewEl.classList.add('hidden');
+            resultEl.classList.remove('hidden');
+            resultEl.innerHTML = `<div class="w-full h-full animate-stamp">${getPaperCutStampSVG(spot, true)}</div>`;
+
+            // Update desktop IP bubble
+            const bubble = document.getElementById('desktopIpBubble');
+            if (bubble) {
+                bubble.textContent = `“太棒啦！你已成功点亮【${spot.stampName}】，快去电子章册或证书页看看吧！”`;
+            }
+
+            showToast(`🎉 ${msg}`);
+            refreshAllViews();
+            saveState();
+        }
+
+        // ==================== 6. ROUTE FILTER & TAB NAVIGATION ====================
+        function selectRoute(routeKey) {
+            playSoundEffect('click');
+            currentRoute = routeKey;
+
+            ['all', 'youth', 'red'].forEach(k => {
+                const btn = document.getElementById(`routeBtn-${k}`);
+                if (k === routeKey) {
+                    btn.className = 'route-btn py-1.5 px-2 rounded-xl font-bold bg-ocean-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'route-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+                }
+            });
+
+            const hintEl = document.getElementById('routeDurationHint');
+            const youthPath = document.getElementById('svgRouteYouth');
+            const redPath = document.getElementById('svgRouteRed');
+
+            if (routeKey === 'youth') {
+                hintEl.textContent = '青年轻体验 · 约2-3小时（¥79-119套餐）';
+                youthPath.style.opacity = '1';
+                redPath.style.opacity = '0.15';
+            } else if (routeKey === 'red') {
+                hintEl.textContent = '亲子研学/红色团建 · 半日/全日线';
+                youthPath.style.opacity = '0.15';
+                redPath.style.opacity = '1';
+            } else {
+                hintEl.textContent = '全村探索 · 7个点位全覆盖';
+                youthPath.style.opacity = '0.75';
+                redPath.style.opacity = '0.75';
+            }
+
+            renderMapPins();
+        }
+
+        // 沉浸式抗战双动线高亮切换
+        function toggleWarRoute(key) {
+            playSoundEffect('click');
+            warRouteState[key] = !warRouteState[key];
+
+            const frontPath = document.getElementById('svgRouteFront');
+            const supportPath = document.getElementById('svgRouteSupport');
+            if (frontPath) frontPath.style.opacity = warRouteState.front ? '1' : '0.12';
+            if (supportPath) supportPath.style.opacity = warRouteState.support ? '1' : '0.12';
+
+            const btnFront = document.getElementById('warBtn-front');
+            const btnSupport = document.getElementById('warBtn-support');
+            if (btnFront) {
+                btnFront.className = warRouteState.front
+                    ? 'war-btn py-1.5 px-2 rounded-xl font-bold bg-cinnabar-600 text-white shadow-sm transition'
+                    : 'war-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-500 hover:bg-stone-200 transition';
+            }
+            if (btnSupport) {
+                btnSupport.className = warRouteState.support
+                    ? 'war-btn py-1.5 px-2 rounded-xl font-bold bg-amber-500 text-slate-950 shadow-sm transition'
+                    : 'war-btn py-1.5 px-2 rounded-xl font-medium bg-stone-100 text-stone-500 hover:bg-stone-200 transition';
+            }
+        }
+
+        function switchTouristTab(tabName) {
+            playSoundEffect('click');
+            ['map', 'passport', 'rewards'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`navBtn-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'nav-tab-btn flex flex-col items-center py-1 rounded-xl text-cinnabar-600 font-bold transition';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'nav-tab-btn flex flex-col items-center py-1 rounded-xl text-stone-500 hover:text-slate-800 transition';
+                }
+            });
+
+            if (tabName === 'passport') renderPassportGrid();
+            if (tabName === 'rewards') {
+                renderRewardsTab();
+                renderCertificateCanvas();
+            }
+        }
+
+        function switchSystemView(viewMode) {
+            playSoundEffect('click');
+            const touristEl = document.getElementById('touristSystemContainer');
+            const adminEl = document.getElementById('adminSystemContainer');
+            const btnT = document.getElementById('btnViewTourist');
+            const btnA = document.getElementById('btnViewAdmin');
+
+            if (viewMode === 'tourist') {
+                touristEl.classList.remove('hidden');
+                adminEl.classList.add('hidden');
+                btnT.className = 'px-3 py-1.5 rounded-lg font-medium transition-all bg-amber-500 text-slate-950 shadow';
+                btnA.className = 'px-3 py-1.5 rounded-lg font-medium transition-all text-sky-100 hover:text-white';
+            } else {
+                touristEl.classList.add('hidden');
+                adminEl.classList.remove('hidden');
+                btnA.className = 'px-3 py-1.5 rounded-lg font-medium transition-all bg-amber-500 text-slate-950 shadow';
+                btnT.className = 'px-3 py-1.5 rounded-lg font-medium transition-all text-sky-100 hover:text-white';
+                renderAdminTable();
+            }
+        }
+
+        // ==================== 8. SPEECH SYNTHESIS (VOICE GUIDE) ====================
+        function speakSpotText(spotId) {
+            const spot = SPOTS_DATA.find(s => s.id === Number(spotId));
+            if (!spot) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(`${spot.stampName}。${spot.story}`);
+                utter.lang = 'zh-CN';
+                utter.rate = 1.0;
+                window.speechSynthesis.speak(utter);
+                showToast(`🔊 正在播报【${spot.stampName}】语音讲解`);
+            } else {
+                showToast(`讲解内容：${spot.story}`);
+            }
+        }
+
+        function speakCurrentSpotStory() {
+            speakSpotText(currentModalSpotId);
+        }
+
+        // ==================== 9. CERTIFICATE CANVAS & REWARDS ====================
+        function claimReward(rewardId, code, unlocked) {
+            if (!unlocked) {
+                showToast('尚未达到该奖励所需的印章数量哦！', 'warn');
+                return;
+            }
+            playSoundEffect('stamp');
+            redeemedRewards.add(rewardId);
+            document.getElementById('adminVerifyInput').value = code;
+            renderRewardsTab();
+            saveState();
+            showToast(`🎁 兑换码 ${code} 已生效！可在顶部切换至【管理端后台】演示核销。`);
+        }
+
+        // 证书印章圈内的非遗剪纸矢量图案绘制（牌坊/团扇/海草房/红星/支前推车/灯塔）
+        function drawStampMotif(ctx, icon, cx, cy, color) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.scale(0.66, 0.66);
+
+            if (icon === 'gate') {
+                // 牌坊
+                ctx.beginPath(); ctx.moveTo(-24, 18); ctx.lineTo(0, -12); ctx.lineTo(24, 18); ctx.stroke();
+                ctx.fillRect(-21, 18, 6, 20); ctx.fillRect(15, 18, 6, 20);
+                ctx.beginPath(); ctx.moveTo(-27, 22); ctx.lineTo(27, 22); ctx.stroke();
+                ctx.beginPath(); ctx.arc(-12, 27, 3, 0, 2 * Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(12, 27, 3, 0, 2 * Math.PI); ctx.fill();
+            } else if (icon === 'fan') {
+                // 团扇
+                ctx.beginPath(); ctx.moveTo(-16, 6); ctx.arc(0, 6, 20, Math.PI, 0); ctx.lineTo(0, 30); ctx.closePath(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(0, -30); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(-15, 7); ctx.moveTo(0, 30); ctx.lineTo(15, 7); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, -2, 5, 0, 2 * Math.PI); ctx.fill();
+            } else if (icon === 'house') {
+                // 海草房
+                ctx.beginPath(); ctx.moveTo(-26, 8); ctx.lineTo(0, -24); ctx.lineTo(26, 8); ctx.closePath(); ctx.fill();
+                ctx.strokeRect(-18, 8, 36, 16);
+                ctx.fillRect(-4, 12, 8, 12);
+            } else if (icon === 'star') {
+                // 红星
+                ctx.beginPath();
+                const R = 22, r = 9, rot = -Math.PI / 2;
+                for (let i = 0; i < 10; i++) {
+                    const rr = i % 2 === 0 ? R : r;
+                    const a = rot + (i * Math.PI) / 5;
+                    const x = rr * Math.cos(a), y = rr * Math.sin(a);
+                    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+                }
+                ctx.closePath(); ctx.fill();
+            } else if (icon === 'cart') {
+                // 支前推车
+                ctx.beginPath(); ctx.arc(-12, 18, 9, 0, 2 * Math.PI); ctx.stroke();
+                ctx.beginPath(); ctx.arc(-12, 18, 2.6, 0, 2 * Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(-28, 6); ctx.lineTo(8, 6); ctx.lineTo(17, -5); ctx.lineTo(25, -5); ctx.stroke();
+                ctx.fillRect(-12, -11, 22, 12);
+            } else if (icon === 'lighthouse') {
+                // 灯塔
+                ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(9, -4); ctx.lineTo(13, 22); ctx.lineTo(-13, 22); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.arc(0, -10, 4.5, 0, 2 * Math.PI); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(-16, -12); ctx.lineTo(-8, -9); ctx.moveTo(16, -12); ctx.lineTo(8, -9); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-26, 28); ctx.quadraticCurveTo(0, 22, 26, 28); ctx.stroke();
+            } else {
+                // 隐藏章：旗帜
+                ctx.beginPath(); ctx.moveTo(-8, 30); ctx.lineTo(-8, -26); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-8, -26); ctx.lineTo(20, -18); ctx.lineTo(-8, -9); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.arc(0, -2, 5, 0, 2 * Math.PI); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function renderCertificateCanvas() {
+            const canvas = document.getElementById('certificateCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const visitorName = document.getElementById('certVisitorName').value.trim() || '山海寻梦人';
+            const theme = document.getElementById('certThemeSelect').value;
+
+            const palettes = {
+                red: { bg1: '#fffdf9', bg2: '#fef2f2', border: '#c8232c', title: '#991b1b', accent: '#d97706' },
+                blue: { bg1: '#f8fafc', bg2: '#e0f2fe', border: '#1e6091', title: '#0f3554', accent: '#0284c7' },
+                gold: { bg1: '#fffbeb', bg2: '#fef3c7', border: '#92400e', title: '#78350f', accent: '#c8232c' }
+            };
+            const pal = palettes[theme] || palettes.red;
+
+            // Background
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, pal.bg1);
+            grad.addColorStop(1, pal.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Outer & Inner Paper-Cut Borders
+            ctx.strokeStyle = pal.border;
+            ctx.lineWidth = 8;
+            ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+            ctx.setLineDash([10, 6]);
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(38, 38, canvas.width - 76, canvas.height - 76);
+            ctx.setLineDash([]);
+
+            // Header Title
+            ctx.fillStyle = pal.border;
+            ctx.font = 'bold 20px "Noto Serif SC", serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('胶东织梦 · 海厝新生', canvas.width / 2, 90);
+
+            ctx.fillStyle = pal.title;
+            ctx.font = '900 36px "Noto Serif SC", serif';
+            ctx.fillText('海厝寻迹·荣誉探索文牒', canvas.width / 2, 140);
+
+            ctx.fillStyle = '#57534e';
+            ctx.font = '16px "Noto Sans SC", sans-serif';
+            ctx.fillText('山东省威海荣成市俚岛镇 · 中我岛村数智文旅', canvas.width / 2, 175);
+
+            // Visitor Name Line
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 22px "Noto Serif SC", serif';
+            ctx.fillText(`兹认证寻迹旅人：【 ${visitorName} 】`, canvas.width / 2, 230);
+
+            const coreCount = SPOTS_DATA.filter(s => !s.isHidden && collectedStamps.has(s.id)).length;
+            ctx.fillStyle = '#475569';
+            ctx.font = '17px "Noto Sans SC", sans-serif';
+            ctx.fillText(`深入探访明代海草房聚落与胶东红色地下交通线，点亮 ${coreCount}/6 枚核心印章`, canvas.width / 2, 268);
+
+            // Draw 6 Stamp Circles Grid on Canvas
+            const coreSpots = SPOTS_DATA.filter(s => !s.isHidden);
+            coreSpots.forEach((spot, idx) => {
+                const col = idx % 3;
+                const row = Math.floor(idx / 3);
+                const cx = 135 + col * 165;
+                const cy = 365 + row * 155;
+                const isUnlocked = collectedStamps.has(spot.id);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+                ctx.fillStyle = isUnlocked ? '#fef2f2' : '#f1f5f9';
+                ctx.fill();
+                ctx.lineWidth = 3.5;
+                ctx.strokeStyle = isUnlocked ? '#c8232c' : '#cbd5e1';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.setLineDash([5, 4]);
+                ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 真实绘制各点位对应的非遗剪纸矢量图形
+                const motifColor = isUnlocked ? '#c8232c' : '#94a3b8';
+                drawStampMotif(ctx, spot.svgIcon, cx, cy - 6, motifColor);
+
+                // 印章名称与点亮状态
+                ctx.fillStyle = motifColor;
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 15px "Noto Serif SC", serif';
+                ctx.fillText(spot.stampName.split('·')[0], cx, cy + 58);
+                ctx.font = '11px "Noto Sans SC", sans-serif';
+                ctx.fillText(isUnlocked ? '★ 已点亮' : '未解锁', cx, cy + 76);
+                ctx.restore();
+            });
+
+            // Footer & Official Seal
+            const dateStr = '2026年10月 · 荣成中我岛村';
+            ctx.fillStyle = '#475569';
+            ctx.font = '15px "Noto Sans SC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`证书编号：ZWD-2026-${1000 + collectedStamps.size * 137}`, 65, 690);
+            ctx.fillText(`颁发日期：${dateStr}`, 65, 720);
+            ctx.fillText('守护海草床生态 · 传承红色支前记忆', 65, 750);
+
+            // Red Official Stamp Seal on Bottom Right
+            ctx.save();
+            ctx.translate(475, 705);
+            ctx.rotate(-0.15);
+            ctx.strokeStyle = 'rgba(200, 35, 44, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(-52, -52, 104, 104);
+            ctx.fillStyle = 'rgba(200, 35, 44, 0.85)';
+            ctx.font = 'bold 18px "Noto Serif SC", serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('海厝寻迹', 0, -12);
+            ctx.fillText('纪念专章', 0, 18);
+            ctx.restore();
+        }
+
+        function downloadCertificate() {
+            renderCertificateCanvas();
+            const canvas = document.getElementById('certificateCanvas');
+            const link = document.createElement('a');
+            link.download = '中我岛村-海厝寻迹荣誉证书.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📸 荣誉证书海报已生成并开始下载！');
+        }
+
+        // ==================== 10. ADMIN VERIFICATION & DEMO SHORTCUTS ====================
+        function adminVerifyCode() {
+            const input = document.getElementById('adminVerifyInput').value.trim();
+            const resBox = document.getElementById('adminVerifyResult');
+            if (!input) {
+                showToast('请输入核销码', 'warn');
+                return;
+            }
+            playSoundEffect('stamp');
+
+            // 扣减待核销文创券数量
+            adminPendingCoupons = Math.max(0, adminPendingCoupons - 1);
+            const couponEl = document.getElementById('adminPendingCoupons');
+            if (couponEl) couponEl.textContent = adminPendingCoupons;
+
+            resBox.innerHTML = `
+                <div class="text-emerald-300 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>核销成功！单号：${input}</div>
+                <div class="text-[11px] text-sky-100 mt-1">已发放：【张延茹非遗剪纸扇/AR冰箱贴 8折权益】，海厝工坊库存已自动扣减 1 件。</div>
+            `;
+
+            // 追加实时核销流水记录（带时间戳）
+            const logEl = document.getElementById('adminVerifyLog');
+            if (logEl) {
+                const now = new Date();
+                const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                const item = document.createElement('div');
+                item.className = 'bg-white/5 border border-white/10 rounded-lg px-2.5 py-2 text-[11px] text-sky-100 flex items-center justify-between gap-2';
+                item.innerHTML = `
+                    <span class="font-mono font-bold text-amber-300 shrink-0">${input}</span>
+                    <span class="flex-1 truncate text-sky-100/85">剪纸扇 / AR冰箱贴 8折券 · 库存 −1</span>
+                    <span class="text-sky-300/70 whitespace-nowrap shrink-0">${ts}</span>
+                `;
+                logEl.prepend(item);
+            }
+
+            showToast(`✅ 核销码 ${input} 验证通过！`);
+        }
+
+        function quickDemoUnlockAll() {
+            playSoundEffect('stamp');
+            SPOTS_DATA.forEach(s => collectedStamps.add(s.id));
+            refreshAllViews();
+            renderCertificateCanvas();
+            saveState();
+            showToast('✨ 演示模式：已一键点亮全部 6 枚核心印章 + 1 枚隐藏金章！');
+        }
+
+        function resetDemo() {
+            playSoundEffect('click');
+            collectedStamps = new Set([1]);
+            redeemedRewards = new Set();
+            adminPendingCoupons = 3;
+            const couponEl = document.getElementById('adminPendingCoupons');
+            if (couponEl) couponEl.textContent = adminPendingCoupons;
+            const logEl = document.getElementById('adminVerifyLog');
+            if (logEl) logEl.innerHTML = '';
+            saveState();
+            refreshAllViews();
+            renderCertificateCanvas();
+            showToast('🔄 演示已重置：集章进度与核销状态已从 0 重新开始！');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgClass = type === 'warn' ? 'bg-amber-600' : 'bg-slate-900/95';
+            toast.className = `${bgClass} text-white px-4 py-2.5 rounded-2xl shadow-xl border border-white/20 text-xs font-bold flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function refreshAllViews() {
+            updateHeaderProgress();
+            renderMapPins();
+            renderSelectedSpotCard();
+            renderSpotQuickList();
+            renderPassportGrid();
+            renderRewardsTab();
+            renderAdminTable();
+        }
+
+        // Initialize on load（含展位实物二维码/NFC贴纸的 URL 参数直达）
+        window.onload = function () {
+            refreshAllViews();
+            selectRoute('all');
+            renderCertificateCanvas();
+            startLocationWatch();
+
+            // CDN 加载失败提示（保证手机离线时不白屏）
+            if (window.__cdnErrors && window.__cdnErrors.length) {
+                const warn = document.createElement('div');
+                warn.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#7c2d12;color:#fff;padding:10px 14px;font-size:13px;line-height:1.5;text-align:center;';
+                warn.innerHTML = '⚠️ 部分样式资源未加载（可能网络受限）。请连接网络后重新打开本文件；功能不受影响。';
+                document.body.prepend(warn);
+            }
+
+            // 解析 ?spot=1..7 直达点位并自动弹出 NFC 盖章弹窗
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const spotParam = parseInt(params.get('spot'), 10);
+                if (!isNaN(spotParam) && spotParam >= 1 && spotParam <= 7) {
+                    const target = SPOTS_DATA.find(s => s.id === spotParam);
+                    if (target) {
+                        currentSelectedSpotId = spotParam;
+                        switchTouristTab('map');
+                        renderMapPins();
+                        renderSelectedSpotCard();
+                        renderSpotQuickList();
+                        setTimeout(() => {
+                            openStampModal(spotParam);
+                            showToast('📲 扫码直达：' + target.spotName);
+                        }, 300);
+                    }
+                }
+            } catch (e) { /* 忽略 URL 解析异常 */ }
+        };
+    </script>
+</body>
+</html>
